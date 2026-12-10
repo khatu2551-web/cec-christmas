@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CEC English Club - Christmas Party & Santa's Story</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --xmas-red: #d92638;
+      --xmas-red-dark: #9f1222;
+      --xmas-green: #15803d;
+      --xmas-green-light: #dcfce7;
+      --xmas-gold: #f59e0b;
+      --xmas-gold-light: #fef3c7;
+      --sky-soft: #e0f2fe;
+      --text-dark: #111827;
+      --card-bg: rgba(255, 255, 255, 0.96);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      position: relative;
+      margin: 0;
+      width: 100vw;
+      height: 100vh;
+      font-family: 'Nunito', sans-serif;
+      color: var(--text-dark);
+      background: linear-gradient(135deg, #fff1f2 0%, #f0fdf4 50%, #fefce8 100%);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: url('images/bg_truong.png');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.28;
+      z-index: -2;
+    }
+
+    .snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+    .snowflake {
+      position: absolute;
+      top: -20px;
+      color: white;
+      text-shadow: 0 0 6px rgba(217, 38, 56, 0.35);
+      animation: snowFall linear infinite;
+    }
+    @keyframes snowFall {
+      to { transform: translateY(105vh) rotate(360deg); }
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 24px;
+      background: rgba(255, 255, 255, 0.95);
+      border-bottom: 3px solid var(--xmas-red);
+      box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+      z-index: 30;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .club-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 1.4rem;
+      color: var(--xmas-red);
+      white-space: nowrap;
+    }
+    .club-badge img {
+      height: 42px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .btn-pill {
+      padding: 9px 22px;
+      border-radius: 999px;
+      border: none;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 1.2rem;
+      cursor: pointer;
+      background: var(--xmas-gold-light);
+      color: #92400e;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+      white-space: nowrap;
+      transition: transform 0.15s;
+    }
+    .btn-pill:hover { transform: scale(1.04); }
+    .btn-pill.active {
+      background: var(--xmas-green);
+      color: white;
+    }
+
+    .slides-wrapper {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 8px 16px 58px;
+      overflow: hidden;
+    }
+
+    .slide {
+      display: none;
+      width: 96%;
+      max-width: 1620px;
+      height: 100%;
+      background: var(--card-bg);
+      border-radius: 26px;
+      padding: 16px 28px;
+      box-shadow: 0 12px 34px rgba(0,0,0,0.14);
+      border: 4px solid #fecdd3;
+      flex-direction: column;
+      justify-content: center;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .santa-tug-rig {
+      position: fixed;
+      top: 46%;
+      left: -380px;
+      transform: translateY(-50%);
+      z-index: 999;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      filter: drop-shadow(0 8px 14px rgba(0,0,0,0.3));
+    }
+    .santa-tug-rig svg {
+      width: 360px;
+      height: 120px;
+      display: block;
+    }
+    .santa-tug-rig.pull-next {
+      animation: santaPullLeft 2.2s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
+    }
+    .santa-tug-rig.pull-prev {
+      animation: santaPullRight 2.2s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
+    }
+
+    @keyframes santaPullLeft {
+      0%   { left: 102vw; transform: translateY(-50%) scaleX(1); }
+      100% { left: -380px; transform: translateY(-50%) scaleX(1); }
+    }
+    @keyframes santaPullRight {
+      0%   { left: -380px; transform: translateY(-50%) scaleX(-1); }
+      100% { left: 102vw; transform: translateY(-50%) scaleX(-1); }
+    }
+
+    .slide.enter-from-right {
+      animation: slidePulledFromRight 2.0s cubic-bezier(0.25, 0.85, 0.35, 1);
+    }
+    .slide.enter-from-left {
+      animation: slidePulledFromLeft 2.0s cubic-bezier(0.25, 0.85, 0.35, 1);
+    }
+    @keyframes slidePulledFromRight {
+      0%   { transform: translateX(88vw) scale(0.97); opacity: 0.5; }
+      100% { transform: translateX(0) scale(1); opacity: 1; }
+    }
+    @keyframes slidePulledFromLeft {
+      0%   { transform: translateX(-88vw) scale(0.97); opacity: 0.5; }
+      100% { transform: translateX(0) scale(1); opacity: 1; }
+    }
+
+    /* Typography cỡ siêu lớn cho màn hình TV - Học sinh bàn dưới đọc rõ từ xa */
+    h1 {
+      font-size: clamp(3rem, 5.2vw, 4.8rem);
+      font-weight: 900;
+      margin: 0 0 12px;
+      color: var(--xmas-red);
+      line-height: 1.12;
+      text-shadow: 0 2px 0 rgba(255,255,255,0.9);
+    }
+
+    h2 {
+      font-size: clamp(2.1rem, 3.3vw, 3.05rem);
+      font-weight: 900;
+      margin: 0 0 12px;
+      color: var(--xmas-red-dark);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      font-size: clamp(1.6rem, 2.5vw, 2.2rem);
+      font-weight: 900;
+      color: #1f2937;
+      margin-bottom: 14px;
+      line-height: 1.32;
+    }
+
+    .welcome-banner {
+      background: linear-gradient(135deg, #ffe4e6 0%, #dcfce7 100%);
+      border: 3px solid var(--xmas-red);
+      border-radius: 22px;
+      padding: 14px 20px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .welcome-banner img {
+      height: 80px;
+      width: auto;
+      object-fit: contain;
+    }
+    .club-mega {
+      font-size: clamp(2.3rem, 3.8vw, 3.4rem);
+      font-weight: 900;
+      color: var(--xmas-red);
+      line-height: 1.1;
+    }
+    .school-sub {
+      font-size: clamp(1.2rem, 1.8vw, 1.6rem);
+      font-weight: 900;
+      color: var(--xmas-green);
+      text-transform: uppercase;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 22px;
+      align-items: center;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .img-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      height: 100%;
+    }
+    .img-stage img {
+      max-width: 100%;
+      max-height: 56vh;
+      object-fit: contain;
+      border-radius: 22px;
+      filter: drop-shadow(0 10px 20px rgba(0,0,0,0.15));
+      animation: floatGentle 2.8s ease-in-out infinite;
+    }
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .agenda-item {
+      padding: 12px 20px;
+      border-radius: 18px;
+      font-size: clamp(1.5rem, 2.35vw, 2.15rem);
+      font-weight: 900;
+      line-height: 1.25;
+      color: #111827;
+    }
+
+    .quiz-layout {
+      display: grid;
+      grid-template-columns: 0.62fr 1.38fr;
+      gap: 22px;
+      align-items: center;
+      flex: 1;
+      min-height: 0;
+    }
+    .quiz-visual-box {
+      background: linear-gradient(135deg, #ffe4e6, #fef3c7);
+      border: 4px dashed var(--xmas-red);
+      border-radius: 26px;
+      height: 100%;
+      max-height: 56vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .quiz-visual-box img {
+      max-width: 100%;
+      max-height: 48vh;
+      object-fit: contain;
+    }
+    .quiz-q-text {
+      font-size: clamp(2.2rem, 3.5vw, 3.25rem);
+      font-weight: 900;
+      color: #111827;
+      margin-bottom: 18px;
+      line-height: 1.2;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .opt-btn {
+      padding: 20px 24px;
+      border-radius: 22px;
+      border: 4px solid #94a3b8;
+      background: white;
+      font-family: inherit;
+      font-size: clamp(1.75rem, 2.7vw, 2.5rem);
+      font-weight: 900;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-dark);
+      transition: all 0.18s;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.06);
+    }
+    .opt-btn:hover {
+      background: var(--xmas-gold-light);
+      border-color: var(--xmas-gold);
+      transform: scale(1.02);
+    }
+    .opt-btn.correct {
+      background: #bbf7d0 !important;
+      border-color: #16a34a !important;
+      color: #14532d !important;
+      transform: scale(1.04);
+    }
+    .opt-btn.wrong {
+      background: #fecdd3 !important;
+      border-color: #e11d48 !important;
+      color: #881337 !important;
+      opacity: 0.72;
+    }
+
+    .video-only-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
+    .video-frame-full {
+      width: 100%;
+      max-width: 1160px;
+      background: #000;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 5px solid var(--xmas-red);
+      box-shadow: 0 14px 32px rgba(0,0,0,0.28);
+      display: flex;
+      flex-direction: column;
+    }
+    .video-frame-full video {
+      width: 100%;
+      max-height: 68vh;
+      background: #000;
+      display: block;
+    }
+
+    .welcome-santa-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      text-align: center;
+      min-height: 0;
+    }
+    .welcome-santa-stage img {
+      max-width: 90%;
+      max-height: 55vh;
+      object-fit: contain;
+      border-radius: 24px;
+      filter: drop-shadow(0 12px 24px rgba(0,0,0,0.16));
+      animation: floatGentle 2.8s ease-in-out infinite;
+    }
+
+    .chapter-cover {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: radial-gradient(circle at center, #fffbeb 0%, #ffe4e6 100%);
+      border-radius: 22px;
+      padding: 24px;
+      border: 4px dashed var(--xmas-gold);
+    }
+
+    .story-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 22px;
+      align-items: center;
+      flex: 1;
+      min-height: 0;
+    }
+    .story-text-box {
+      background: #fffbeb;
+      border: 4px solid var(--xmas-gold);
+      border-radius: 24px;
+      padding: 18px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      height: 100%;
+    }
+    .story-en {
+      font-size: clamp(1.75rem, 2.65vw, 2.4rem);
+      font-weight: 900;
+      color: #1e3a8a;
+      line-height: 1.32;
+    }
+    .story-vi {
+      font-size: clamp(1.45rem, 2.15vw, 1.95rem);
+      font-weight: 900;
+      color: var(--xmas-green);
+      line-height: 1.3;
+      padding-top: 10px;
+      border-top: 3px dashed #f59e0b;
+    }
+    .story-img-card {
+      background: white;
+      border: 4px solid var(--xmas-red);
+      border-radius: 24px;
+      padding: 14px;
+      height: 100%;
+      max-height: 60vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 22px rgba(0,0,0,0.1);
+    }
+    .story-img-card img {
+      max-width: 100%;
+      max-height: 50vh;
+      object-fit: contain;
+      border-radius: 16px;
+    }
+
+    .asking-time-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: radial-gradient(circle at center, #f0f9ff 0%, #dcfce7 100%);
+      border-radius: 24px;
+      border: 4px dashed var(--xmas-green);
+      padding: 24px;
+      gap: 18px;
+    }
+
+    .timer-box {
+      background: linear-gradient(135deg, #ffe4e6, #fef3c7);
+      border: 4px solid var(--xmas-red);
+      border-radius: 24px;
+      padding: 14px 22px;
+      text-align: center;
+      margin-top: 10px;
+    }
+    .timer-num {
+      font-size: clamp(3.2rem, 5.4vw, 4.8rem);
+      font-weight: 900;
+      color: var(--xmas-red-dark);
+      line-height: 1.05;
+      margin: 4px 0 8px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(255, 255, 255, 0.96);
+      padding: 6px 22px;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      border: 3px solid var(--xmas-red);
+      z-index: 30;
+    }
+    .nav-btn {
+      background: var(--xmas-red);
+      color: white;
+      border: none;
+      padding: 8px 22px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 1.15rem;
+      cursor: pointer;
+    }
+    .nav-btn:hover { background: var(--xmas-red-dark); }
+    .nav-btn:disabled { background: #cbd5e1; cursor: not-allowed; }
+    .slide-counter {
+      font-weight: 900;
+      font-size: 1.2rem;
+      min-width: 120px;
+      text-align: center;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      top: -12px;
+      z-index: 1200;
+      animation: fall linear forwards;
+    }
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(720deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="snow-container" id="snowContainer"></div>
+
+  <div class="santa-tug-rig" id="santaTugRig">
+    <svg width="360" height="120" viewBox="0 0 360 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <line x1="95" y1="68" x2="215" y2="74" stroke="#f59e0b" stroke-width="4" stroke-dasharray="6,4"/>
+      <line x1="95" y1="58" x2="215" y2="62" stroke="#f59e0b" stroke-width="3"/>
+      <g transform="translate(20, 22)">
+        <ellipse cx="52" cy="52" rx="28" ry="16" fill="#b45309"/>
+        <circle cx="28" cy="36" r="14" fill="#b45309"/>
+        <path d="M26 22 L20 6 M20 12 L12 8 M34 22 L40 6 M40 12 L48 8" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="13" cy="37" r="5.5" fill="#ef4444"/>
+        <circle cx="24" cy="32" r="2.5" fill="#111827"/>
+        <line x1="34" y1="64" x2="22" y2="82" stroke="#78350f" stroke-width="4.5" stroke-linecap="round"/>
+        <line x1="68" y1="64" x2="82" y2="80" stroke="#78350f" stroke-width="4.5" stroke-linecap="round"/>
+      </g>
+      <g transform="translate(195, 16)">
+        <circle cx="105" cy="44" r="22" fill="#15803d"/>
+        <circle cx="72" cy="48" r="20" fill="#dc2626"/>
+        <circle cx="72" cy="25" r="13" fill="#fed7aa"/>
+        <path d="M60 27 Q72 44 84 27 Z" fill="#ffffff"/>
+        <path d="M59 19 L72 3 L86 19 Z" fill="#dc2626"/>
+        <circle cx="72" cy="3" r="4" fill="#ffffff"/>
+        <circle cx="68" cy="22" r="2" fill="#111827"/>
+        <path d="M25 56 L122 56 L112 82 L32 82 Z" fill="#b91c1c" stroke="#fbbf24" stroke-width="3"/>
+        <path d="M12 88 Q75 94 138 84" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" fill="none"/>
+      </g>
+      <line x1="332" y1="70" x2="360" y2="70" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <header class="top-bar">
+    <div class="club-badge">
+      <img src="images/logo_truong.png" alt="Logo" onerror="this.style.display='none'">
+      <span>CEC ENGLISH CLUB • MERRY CHRISTMAS</span>
+    </div>
+
+    <button class="btn-pill" id="bgmBtn" onclick="toggleBGM()">🎵 Nhạc Noel: TẮT</button>
+  </header>
+
+  <main class="slides-wrapper">
+
+    <!-- SLIDE 1: WELCOME -->
+    <section class="slide active">
+      <div class="two-col">
+        <div>
+          <div class="welcome-banner">
+            <img src="images/logo_truong.png" alt="Logo Trường" onerror="this.style.display='none'">
+            <div>
+              <div class="club-mega">CEC ENGLISH CLUB</div>
+              <div class="school-sub">Trường Cao đẳng Kỹ thuật Công nghệ Nha Trang</div>
+            </div>
+          </div>
+          <h1>MERRY CHRISTMAS!<br><span style="color:var(--xmas-green);">A Special Visit from Santa</span></h1>
+          <p class="subtitle">“Don’t be shy! Speak English with Santa – Practice a little every day!”</p>
+          <div style="background:var(--xmas-gold-light); border:3px solid var(--xmas-gold); padding:14px 22px; border-radius:20px; font-weight:900; font-size:clamp(1.5rem, 2.25vw, 2rem); line-height:1.3;">
+            Warm-up Quiz • Surprise Video • Giao lưu cùng Ông già Noel • A Christmas Story • Vẽ thiệp nhóm!
+          </div>
+        </div>
+        <div class="img-stage">
+          <img src="images/xmas_welcome.png" alt="Welcome Christmas">
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: CHƯƠNG TRÌNH SINH HOẠT -->
+    <section class="slide">
+      <h2>CHƯƠNG TRÌNH SINH HOẠT GIÁNG SINH (90 PHÚT)</h2>
+      <div class="two-col">
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="agenda-item" style="background:#ffe4e6;">1. <strong>Warm-up Quiz:</strong> Đố vui kiến thức Giáng sinh (6 câu)</div>
+          <div class="agenda-item" style="background:#fef3c7;">2. <strong>Surprise Video &amp; Welcome Santa:</strong> Xem video &amp; Đón Ông già Noel phát quà!</div>
+          <div class="agenda-item" style="background:#dcfce7;">3. <strong>A Christmas Story:</strong> Lắng nghe câu chuyện Giáng sinh của Ông già Noel</div>
+          <div class="agenda-item" style="background:#e0f2fe;">4. <strong>It's Asking Time!:</strong> Các đội đặt câu hỏi giao lưu cùng Ông già Noel</div>
+          <div class="agenda-item" style="background:#f3e8ff;">5. <strong>Group Activity &amp; Presentation:</strong> Vẽ thiệp Giáng sinh &amp; Thuyết trình ý nghĩa</div>
+        </div>
+        <div class="img-stage">
+          <img src="images/xmas_agenda.png" alt="Christmas Agenda">
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: WARM-UP QUIZ INTRO -->
+    <section class="slide">
+      <div class="two-col">
+        <div>
+          <span style="background:var(--xmas-red); color:white; padding:8px 22px; border-radius:999px; font-weight:900; font-size:1.4rem;">WARM-UP GAME</span>
+          <h1 style="margin-top:14px;">CHRISTMAS TRIVIA QUIZ!</h1>
+          <p class="subtitle">6 câu hỏi khởi động về lễ Giáng sinh! Các bạn giơ tay nhanh để chọn đáp án <strong>A, B, C</strong> hoặc <strong>D</strong> nhé!</p>
+          <div style="background:var(--xmas-green-light); border:3px solid var(--xmas-green); padding:16px 22px; border-radius:20px; font-weight:900; font-size:clamp(1.65rem, 2.45vw, 2.2rem); color:#14532d;">
+            Cùng khởi động không khí Giáng sinh trước giờ G!
+          </div>
+        </div>
+        <div class="img-stage">
+          <img src="images/xmas_quiz_intro.png" alt="Quiz Intro">
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: QUIZ 1/6 -->
+    <section class="slide">
+      <h2>QUESTION 1 / 6</h2>
+      <div class="quiz-layout">
+        <div class="quiz-visual-box">
+          <img src="images/quiz_calendar.png" alt="Christmas Calendar">
+        </div>
+        <div>
+          <div class="quiz-q-text">1. When is Christmas Day?</div>
+          <div class="options-grid">
+            <button class="opt-btn" onclick="checkQuiz(this, false)">A. October 31st</button>
+            <button class="opt-btn" onclick="checkQuiz(this, true)">B. December 25th</button>
+            <button class="opt-btn" onclick="checkQuiz(this, false)">C. January 1st</button>
+            <button class="opt-btn" onclick="checkQuiz(this, false)">D. November 20th</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: QUIZ 2/6 -->
+    <section class="slide">
+      <h2>QUESTION 2 / 6</h2>
+      <div class="quiz-layout">
+        <div class="quiz-visual-box">
+          <img src="images/quiz_santa_suit.png" alt="Santa Suit">
+        </div>
+        <div>
+          <div class="quiz-q-text">2. What color are Santa Claus’s clothes?</div>
+          <div class="options-grid">
+            <button class="opt-btn" onclick="checkQuiz(this, true)">A. Red and white</button>
+            <button class="opt-btn" onclick="checkQuiz(this, false)">B. Blue and yellow</button>
+            <button class="opt-btn" onclick="checkQuiz(this, false)">C. Green and black</button>
+            <button class="opt-btn" onclick="checkQuiz(this, false)">D. Pink and purple</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: QUIZ 3/6 -->
+    <section class="slide">
+      <h2>QUESTION 3 / 6</h2>
+      <div class="quiz-layout">
+        <div class="quiz-visual-box">
+          <img src="images/quiz_reindeer.png" alt="Reindeer">
+        </div>
+        <div>
+          <div class="quiz-q-text">3. Which animal pulls Santa’s sleigh?</div>
+          <div class="options-grid">
+            <button class="opt-btn" onclick="checkQuiz(this, false)">A. Elephant</button>
+            <button class="opt-btn" onclick="checkQuiz(this, false)">B. Tiger</button>
+            <button class="opt-btn" onclick="checkQuiz(this, true)">C. Reindeer</button>
+            <button class="opt-btn" onclick="checkQuiz(this, false)">D. Penguin</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: QUIZ 4/6 -->
+    <section class="slide">
+      <h2>QUESTION 4 / 6</h2>
+      <div class="quiz-layout">
+        <div class="quiz-visual-box">
+          <img src="images/quiz_chimney.png" alt="Chimney">
+        </div>
+        <div>
+          <div class="quiz-q-text">4. How does Santa enter houses to give gifts?</div>
+          <div class="options-grid">
+            <button class="opt-btn" onclick="checkQuiz(this, false)">A. Through the window</button>
+            <button class="opt-btn" onclick="checkQuiz(this, true)">B. Down the chimney</button>
+            <button class="opt-btn" onclick="checkQuiz(this, false)">C. Through the garden</button>
+            <button class="opt-btn" onclick="checkQuiz(this, false)">D. Under the floor</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: QUIZ 5/6 -->
+    <section class="slide">
+      <h2>QUESTION 5 / 6</h2>
+      <div class="quiz-layout">
+        <div class="quiz-visual-box">
+          <img src="images/quiz_snowman.png" alt="Snowman">
+        </div>
+        <div>
+          <div class="quiz-q-text">5. What is a snowman’s nose usually made of?</div>
+          <div class="options-grid">
+            <button class="opt-btn" onclick="checkQuiz(this, false)">A. A banana</button>
+            <button class="opt-btn" onclick="checkQuiz(this, false)">B. An apple</button>
+            <button class="opt-btn" onclick="checkQuiz(this, true)">C. A carrot</button>
+            <button class="opt-btn" onclick="checkQuiz(this, false)">D. A tomato</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: QUIZ 6/6 -->
+    <section class="slide">
+      <h2>QUESTION 6 / 6</h2>
+      <div class="quiz-layout">
+        <div class="quiz-visual-box">
+          <img src="images/quiz_bells.png" alt="Jingle Bells">
+        </div>
+        <div>
+          <div class="quiz-q-text">6. Which song is famous at Christmas?</div>
+          <div class="options-grid">
+            <button class="opt-btn" onclick="checkQuiz(this, false)">A. Happy Birthday</button>
+            <button class="opt-btn" onclick="checkQuiz(this, true)">B. Jingle Bells</button>
+            <button class="opt-btn" onclick="checkQuiz(this, false)">C. Baby Shark</button>
+            <button class="opt-btn" onclick="checkQuiz(this, false)">D. Twinkle Star</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: CHỈ CHIẾU VIDEO ÔNG GIÀ NOEL -->
+    <section class="slide">
+      <div class="video-only-stage">
+        <div class="video-frame-full">
+          <video id="santaVideo" controls preload="metadata" poster="images/xmas_welcome.png">
+            <source src="video/video_1.mp4" type="video/mp4">
+            Trình duyệt của bạn không hỗ trợ phát video.
+          </video>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: WELCOME SANTA AND GIFT TIME -->
+    <section class="slide">
+      <h1 style="text-align:center; margin-bottom:6px;">WELCOME SANTA &amp; GIFT TIME!</h1>
+      <div class="welcome-santa-stage">
+        <img src="images/santa_giving_gifts.png" alt="Welcome Santa and Gift Time">
+        <button class="btn-pill" id="santaMusicBtn" style="font-size:clamp(1.5rem, 2.2vw, 2rem); padding:14px 36px;" onclick="toggleBGM()">
+          🎵 Bật Nhạc Nền Giáng Sinh
+        </button>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: SLIDE TỔNG GIỚI THIỆU "A CHRISTMAS STORY" -->
+    <section class="slide">
+      <div class="chapter-cover">
+        <span style="background:var(--xmas-red); color:white; padding:8px 26px; border-radius:999px; font-weight:900; font-size:1.45rem; margin-bottom:18px;">
+          NEXT PART • STORYTELLING TIME
+        </span>
+        <h1 style="font-size:clamp(3.6rem, 6.8vw, 6rem); margin:0 0 14px; color:var(--xmas-red);">
+          A Christmas Story
+        </h1>
+        <p style="font-size:clamp(1.95rem, 3vw, 2.75rem); font-weight:900; color:var(--xmas-green); margin:0;">
+          Life in Australia &amp; The True Spirit of Giving
+        </p>
+      </div>
+    </section>
+
+    <!-- SLIDE 13: SANTA'S STORY - PART 1 -->
+    <section class="slide">
+      <h2>A CHRISTMAS STORY • PART 1 / 4</h2>
+      <div class="story-layout">
+        <div class="story-text-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="background:var(--xmas-red); color:white; padding:5px 16px; border-radius:999px; font-weight:900; font-size:1.25rem;">Life in Australia (July 9, 1966)</span>
+          </div>
+          <div class="story-en">
+            “I moved to Australia on 9 July 1966. My first Christmas was unusual for me as I was very much used to cold weather and snow. In Australia, the climate is the opposite — it was hot! So Christmas celebrations were basically in your back garden with different variations of food.”
+          </div>
+          <div class="story-vi">
+            “Tôi chuyển đến Úc vào ngày 9 tháng 7 năm 1966. Mùa Giáng sinh đầu tiên rất lạ lẫm với tôi vì tôi vốn quen với thời tiết lạnh giá và tuyết rơi. Ở Úc khí hậu hoàn toàn ngược lại — trời rất nóng! Vì vậy lễ Giáng sinh thường được tổ chức ngay trong sân sau nhà với nhiều món ăn đa dạng.”
+          </div>
+        </div>
+        <div class="story-img-card">
+          <img src="images/story_1_australia_move.png" alt="Moving to Australia">
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 14: SANTA'S STORY - PART 2 -->
+    <section class="slide">
+      <h2>A CHRISTMAS STORY • PART 2 / 4</h2>
+      <div class="story-layout">
+        <div class="story-text-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="background:var(--xmas-green); color:white; padding:5px 16px; border-radius:999px; font-weight:900; font-size:1.25rem;">Beach BBQ &amp; Best of Both Worlds</span>
+          </div>
+          <div class="story-en">
+            “Australians like to be outdoors and have a BBQ; some even take hampers and go to the beach and swim. My parents decided to keep the traditions they were accustomed to, but as I got older, I adopted the Australian way of life intermixed with some of the traditions I grew up with — the best of both worlds.”
+          </div>
+          <div class="story-vi">
+            “Người Úc thích hoạt động ngoài trời và tổ chức tiệc nướng BBQ; một số người còn mang giỏ đồ ăn ra bãi biển và bơi lội. Bố mẹ tôi vẫn giữ những truyền thống quen thuộc, nhưng khi lớn lên, tôi đã hòa nhập lối sống nước Úc kết hợp với nét truyền thống từ nhỏ — sự giao thoa tuyệt vời nhất của cả hai thế giới.”
+          </div>
+        </div>
+        <div class="story-img-card">
+          <img src="images/story_2_beach_bbq.png" alt="Australian Beach BBQ Christmas">
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 15: SANTA'S STORY - PART 3 -->
+    <section class="slide">
+      <h2>A CHRISTMAS STORY • PART 3 / 4</h2>
+      <div class="story-layout">
+        <div class="story-text-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="background:#d97706; color:white; padding:5px 16px; border-radius:999px; font-weight:900; font-size:1.25rem;">Santa on Motorcycles!</span>
+          </div>
+          <div class="story-en">
+            “It was interesting where Santa Claus would be surrounded by winter themes — snow, reindeer with sleigh, etc. In Australia, he could be seen on motorcycles, etc. That’s because of the weather!”
+          </div>
+          <div class="story-vi">
+            “Thật thú vị khi hình ảnh Ông già Noel vốn gắn liền với khung cảnh mùa đông — tuyết trắng, tuần lộc kéo xe trượt tuyết... Thế nhưng ở Úc, người ta lại thấy Ông già Noel chạy xe mô-tô! Tất cả là vì thời tiết mùa hè ở nơi đây!”
+          </div>
+        </div>
+        <div class="story-img-card">
+          <img src="images/story_3_santa_motorcycle.png" alt="Santa on Motorcycle in Australia">
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 16: SANTA'S STORY - PART 4 -->
+    <section class="slide">
+      <h2>A CHRISTMAS STORY • PART 4 / 4</h2>
+      <div class="story-layout">
+        <div class="story-text-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="background:#7c3aed; color:white; padding:5px 16px; border-radius:999px; font-weight:900; font-size:1.25rem;">The True Spirit of Kindness &amp; Giving</span>
+          </div>
+          <div class="story-en">
+            “The concept of giving and sharing actually took place in history back in a country called Holland. So when you see a man in a red suit, a white beard, and a red hat, it’s a reminder of the kindness that one person did many years ago. Now, even people with non-religious beliefs celebrate the giving.”
+          </div>
+          <div class="story-vi">
+            “Ý nghĩa của sự cho đi và sẻ chia thực sự bắt nguồn từ lịch sử tại đất nước Hà Lan. Vì vậy, mỗi khi bạn nhìn thấy người đàn ông mặc bộ đồ đỏ, râu trắng và đội mũ đỏ, đó là lời nhắc nhở về lòng nhân ái của một con người từ nhiều năm trước. Ngày nay, ngay cả những người không theo tôn giáo cũng cùng nhau tôn vinh tinh thần sẻ chia ấy.”
+          </div>
+        </div>
+        <div class="story-img-card">
+          <img src="images/story_4_holland_kindness.png" alt="Spirit of Giving and Kindness">
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 17: "IT'S ASKING TIME!" -->
+    <section class="slide">
+      <div class="asking-time-stage">
+        <span style="background:var(--xmas-red); color:white; padding:8px 28px; border-radius:999px; font-weight:900; font-size:1.45rem;">
+          Q&amp;A WITH SANTA CLAUS
+        </span>
+        <h1 style="font-size:clamp(4.4rem, 8.2vw, 7.2rem); margin:0; color:#1e3a8a; line-height:1.1;">
+          It's asking time!
+        </h1>
+        <p style="font-size:clamp(1.75rem, 2.65vw, 2.35rem); font-weight:900; color:var(--xmas-green); margin:0;">
+          Các đội mở phiếu Handouts và đặt câu hỏi giao lưu cùng Ông già Noel nhé!
+        </p>
+      </div>
+    </section>
+
+    <!-- SLIDE 18: GROUP ACTIVITY - DESIGN & PRESENT CHRISTMAS CARDS -->
+    <section class="slide">
+      <h2>GROUP ACTIVITY: CHRISTMAS CARD DESIGN &amp; PRESENTATION</h2>
+      <div class="two-col">
+        <div>
+          <div style="display:flex; flex-direction:column; gap:10px; font-size:clamp(1.45rem, 2.15vw, 1.9rem); font-weight:900;">
+            <div style="background:#ffe4e6; padding:12px 18px; border-radius:16px;">1. Mỗi đội thiết kế <strong>01 tấm thiệp Giáng sinh</strong> trên giấy A3/thiệp màu và viết lời chúc tiếng Anh.</div>
+            <div style="background:#dcfce7; padding:12px 18px; border-radius:16px;">2. Cử đại diện lên trình bày <strong>ý nghĩa tấm thiệp</strong> của đội trước Ông già Noel &amp; cả lớp (1 phút/đội).</div>
+            <div style="background:#fef3c7; padding:12px 18px; border-radius:16px; color:#92400e;">
+              <strong>Khung thuyết trình gợi ý:</strong><br>
+              “Hello Santa and everyone! This is Team ___’s Christmas card. We drew __________ because __________. We wish you __________! Merry Christmas!”
+            </div>
+          </div>
+
+          <div class="timer-box">
+            <div style="font-weight:900; font-size:1.35rem;">THỜI GIAN LÀM THIỆP NHÓM (15 PHÚT)</div>
+            <div class="timer-num" id="cardTimer">15:00</div>
+            <div style="display:flex; gap:10px; justify-content:center;">
+              <button class="btn-pill active" onclick="startCardTimer()">▶ Bắt đầu</button>
+              <button class="btn-pill" onclick="stopCardTimer()">⏸ Tạm dừng</button>
+              <button class="btn-pill" onclick="resetCardTimer()">🔄 Đặt lại</button>
+            </div>
+          </div>
+        </div>
+        <div class="img-stage">
+          <img src="images/xmas_card_making.png" alt="Making Christmas Cards">
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 19: GRAND FINALE - CONGRATULATIONS -->
+    <section class="slide">
+      <h2>MERRY CHRISTMAS &amp; CONGRATULATIONS!</h2>
+      <div class="two-col">
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <div style="background:#dcfce7; border:4px solid var(--xmas-green); padding:20px 24px; border-radius:22px; font-weight:900; font-size:clamp(1.75rem, 2.65vw, 2.35rem); color:#14532d; line-height:1.35;">
+            Cả lớp cùng gửi lời chúc Giáng sinh tới Ông già Noel:<br>
+            <span style="color:var(--xmas-red); font-size:clamp(2rem, 3.1vw, 2.8rem);">“We wish you a Merry Christmas and a Happy New Year!”</span>
+          </div>
+          <button class="btn-pill active" style="font-size:clamp(1.45rem, 2.1vw, 1.85rem); padding:14px 30px; align-self:flex-start;" onclick="celebrateFinale()">
+            🎉 PHÁO HOA &amp; NHẠC CHÚC MỪNG TỔNG KẾT
+          </button>
+        </div>
+        <div class="img-stage">
+          <img src="images/xmas_trophy.png" alt="Christmas Celebration">
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bottom-nav">
+    <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">⬅ Trước</button>
+    <span class="slide-counter" id="slideCounter">Slide 1 / 19</span>
+    <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Tiếp ➡</button>
+  </footer>
+
+  <audio id="bgmPlayer" src="audio/bgm_christmas.mp3" loop></audio>
+  <audio id="sfxPlayer"></audio>
+
+  <script>
+    const snowContainer = document.getElementById('snowContainer');
+    for (let i = 0; i < 24; i++) {
+      const flake = document.createElement('div');
+      flake.className = 'snowflake';
+      flake.textContent = ['❄', '❅', '❆'][i % 3];
+      flake.style.left = Math.random() * 100 + 'vw';
+      flake.style.fontSize = (Math.random() * 14 + 14) + 'px';
+      flake.style.animationDuration = (Math.random() * 6 + 6) + 's';
+      flake.style.animationDelay = (Math.random() * 5) + 's';
+      snowContainer.appendChild(flake);
+    }
+
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    let bgmPlaying = false;
+    let sfxStopTimer = null;
+
+    function playAudio(src, maxDurationMs = null) {
+      const player = document.getElementById('sfxPlayer');
+      if (sfxStopTimer) {
+        clearTimeout(sfxStopTimer);
+        sfxStopTimer = null;
+      }
+      player.pause();
+      player.currentTime = 0;
+      player.src = src;
+      player.play().catch(() => {});
+
+      if (maxDurationMs) {
+        sfxStopTimer = setTimeout(() => {
+          player.pause();
+          player.currentTime = 0;
+          sfxStopTimer = null;
+        }, maxDurationMs);
+      }
+    }
+
+    function updateBgmButtonsUI() {
+      const topBtn = document.getElementById('bgmBtn');
+      const slideBtn = document.getElementById('santaMusicBtn');
+      if (bgmPlaying) {
+        if (topBtn) {
+          topBtn.textContent = '🎵 Nhạc Noel: BẬT';
+          topBtn.classList.add('active');
+        }
+        if (slideBtn) {
+          slideBtn.textContent = '⏸ Tắt Nhạc Nền Giáng Sinh';
+          slideBtn.classList.add('active');
+        }
+      } else {
+        if (topBtn) {
+          topBtn.textContent = '🎵 Nhạc Noel: TẮT';
+          topBtn.classList.remove('active');
+        }
+        if (slideBtn) {
+          slideBtn.textContent = '🎵 Bật Nhạc Nền Giáng Sinh';
+          slideBtn.classList.remove('active');
+        }
+      }
+    }
+
+    function toggleBGM() {
+      const bgm = document.getElementById('bgmPlayer');
+      if (!bgmPlaying) {
+        bgm.volume = 0.4;
+        bgm.play().then(() => {
+          bgmPlaying = true;
+          updateBgmButtonsUI();
+        }).catch(() => {
+          alert('Cô kiểm tra file audio/bgm_christmas.mp3 đã có trong thư mục chưa nhé!');
+        });
+      } else {
+        bgm.pause();
+        bgmPlaying = false;
+        updateBgmButtonsUI();
+      }
+    }
+
+    function changeSlide(step) {
+      const next = currentSlide + step;
+      if (next < 0 || next >= totalSlides) return;
+
+      const vid = document.getElementById('santaVideo');
+      if (vid && currentSlide === 9) vid.pause();
+
+      currentSlide = next;
+      const tug = document.getElementById('santaTugRig');
+      tug.classList.remove('pull-next', 'pull-prev');
+      void tug.offsetWidth;
+      tug.classList.add(step > 0 ? 'pull-next' : 'pull-prev');
+
+      playAudio('audio/sfx_sleigh_bells.mp3', 2200);
+
+      slides.forEach((s, idx) => {
+        s.classList.remove('active', 'enter-from-right', 'enter-from-left');
+        if (idx === currentSlide) {
+          s.classList.add('active', step > 0 ? 'enter-from-right' : 'enter-from-left');
+        }
+      });
+
+      document.getElementById('slideCounter').textContent = `Slide ${currentSlide + 1} / ${totalSlides}`;
+      document.getElementById('prevBtn').disabled = currentSlide === 0;
+      document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') changeSlide(1);
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') changeSlide(-1);
+    });
+
+    function checkQuiz(btn, isCorrect) {
+      if (isCorrect) {
+        btn.classList.add('correct');
+        playAudio('audio/sfx_correct.mp3');
+        launchConfetti(45);
+      } else {
+        btn.classList.add('wrong');
+      }
+    }
+
+    let cardSec = 900;
+    let cardInterval = null;
+    function updateCardTimerDisplay() {
+      const m = String(Math.floor(cardSec / 60)).padStart(2, '0');
+      const s = String(cardSec % 60).padStart(2, '0');
+      document.getElementById('cardTimer').textContent = `${m}:${s}`;
+    }
+    function startCardTimer() {
+      if (cardInterval) return;
+      cardInterval = setInterval(() => {
+        if (cardSec > 0) {
+          cardSec--;
+          updateCardTimerDisplay();
+        } else {
+          stopCardTimer();
+          playAudio('audio/sfx_timeup.mp3');
+        }
+      }, 1000);
+    }
+    function stopCardTimer() {
+      clearInterval(cardInterval);
+      cardInterval = null;
+    }
+    function resetCardTimer() {
+      stopCardTimer();
+      cardSec = 900;
+      updateCardTimerDisplay();
+    }
+
+    function celebrateFinale() {
+      playAudio('audio/sfx_victory.mp3');
+      launchConfetti(110);
+    }
+
+    function launchConfetti(count) {
+      const colors = ['#ef4444', '#22c55e', '#f59e0b', '#3b82f6', '#ec4899'];
+      for (let i = 0; i < count; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti-piece';
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        c.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 3500);
+      }
+    }
+  </script>
+</body>
+</html>
