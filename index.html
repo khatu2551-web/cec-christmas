@@ -7,6 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <style>
     :root {
       --xmas-red: #d92638;
@@ -23,6 +25,10 @@
     * {
       box-sizing: border-box;
       user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
     }
 
     body {
@@ -47,6 +53,18 @@
       background-position: center;
       opacity: 0.28;
       z-index: -2;
+    }
+
+    body.student-mode {
+      overflow-y: auto;
+      height: auto;
+      min-height: 100vh;
+    }
+    body.student-mode .top-bar,
+    body.student-mode .slides-wrapper,
+    body.student-mode .bottom-nav,
+    body.student-mode .santa-tug-rig {
+      display: none !important;
     }
 
     .snow-container {
@@ -110,9 +128,22 @@
       transition: transform 0.15s;
     }
     .btn-pill:hover { transform: scale(1.04); }
+    .btn-pill:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
     .btn-pill.active {
       background: var(--xmas-green);
       color: white;
+    }
+    .btn-pill.red {
+      background: var(--xmas-red);
+      color: white;
+    }
+    .btn-pill.blue {
+      background: #2563eb;
+      color: white;
+    }
+    .btn-pill.sm {
+      padding: 6px 14px;
+      font-size: 0.98rem;
     }
 
     .slides-wrapper {
@@ -194,7 +225,6 @@
       100% { transform: translateX(0) scale(1); opacity: 1; }
     }
 
-    /* Typography cỡ siêu lớn cho màn hình TV - Học sinh bàn dưới đọc rõ từ xa */
     h1 {
       font-size: clamp(3rem, 5.2vw, 4.8rem);
       font-weight: 900;
@@ -230,7 +260,7 @@
       border: 3px solid var(--xmas-red);
       border-radius: 22px;
       padding: 14px 20px;
-      margin-bottom: 14px;
+      margin-bottom: 18px;
       display: flex;
       align-items: center;
       gap: 16px;
@@ -284,9 +314,9 @@
     }
 
     .agenda-item {
-      padding: 12px 20px;
+      padding: 16px 24px;
       border-radius: 18px;
-      font-size: clamp(1.5rem, 2.35vw, 2.15rem);
+      font-size: clamp(1.7rem, 2.55vw, 2.35rem);
       font-weight: 900;
       line-height: 1.25;
       color: #111827;
@@ -485,20 +515,622 @@
       gap: 18px;
     }
 
+    /* Slide 18: Prizes & 1-Min Timer */
+    .prize-box {
+      background: linear-gradient(135deg, #fffbeb 0%, #ffe4e6 100%);
+      border: 4px solid var(--xmas-gold);
+      border-radius: 24px;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.14);
+    }
+    .prize-title {
+      font-size: clamp(1.65rem, 2.5vw, 2.2rem);
+      font-weight: 900;
+      color: var(--xmas-red-dark);
+      text-align: center;
+    }
+    .prize-badges {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .prize-pill {
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: clamp(1.3rem, 2vw, 1.7rem);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+    .prize-pill.first { background: #fef08a; border: 3px solid #eab308; color: #854d0e; }
+    .prize-pill.second { background: #f1f5f9; border: 3px solid #94a3b8; color: #334155; }
+    .prize-pill.third { background: #ffedd5; border: 3px solid #f97316; color: #9a3412; }
+
+    .prize-cash-desc {
+      background: white;
+      border: 3px dashed var(--xmas-green);
+      border-radius: 18px;
+      padding: 12px 18px;
+      text-align: center;
+      font-size: clamp(1.35rem, 2.05vw, 1.8rem);
+      font-weight: 900;
+      color: #14532d;
+      line-height: 1.35;
+    }
+
     .timer-box {
       background: linear-gradient(135deg, #ffe4e6, #fef3c7);
       border: 4px solid var(--xmas-red);
       border-radius: 24px;
       padding: 14px 22px;
       text-align: center;
-      margin-top: 10px;
+      margin-top: 14px;
     }
     .timer-num {
-      font-size: clamp(3.2rem, 5.4vw, 4.8rem);
+      font-size: clamp(3.4rem, 5.6vw, 5rem);
       font-weight: 900;
       color: var(--xmas-red-dark);
       line-height: 1.05;
       margin: 4px 0 8px;
+      transition: color 0.2s;
+    }
+    .timer-num.urgent {
+      color: #dc2626;
+      animation: pulseUrgent 0.7s infinite;
+    }
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    .prize-svg-fallback {
+      width: 100%;
+      max-width: 520px;
+      max-height: 56vh;
+      filter: drop-shadow(0 10px 20px rgba(0,0,0,0.14));
+      animation: floatGentle 2.8s ease-in-out infinite;
+    }
+
+    /* Slide 19: Live QR Direct Upload & MC Judging */
+    .qr-judging-layout {
+      display: grid;
+      grid-template-columns: 0.68fr 1.32fr;
+      gap: 20px;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+    .qr-panel {
+      background: linear-gradient(135deg, #fff1f2 0%, #fef3c7 100%);
+      border: 4px solid var(--xmas-red);
+      border-radius: 24px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      gap: 8px;
+    }
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      background: #dcfce7;
+      color: #14532d;
+      border: 2px solid #22c55e;
+    }
+    .conn-pill.warn {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #f59e0b;
+    }
+    .conn-pill.err {
+      background: #ffe4e6;
+      color: #9f1239;
+      border-color: #f43f5e;
+    }
+
+    .qr-frame {
+      background: white;
+      border: 4px dashed var(--xmas-green);
+      border-radius: 20px;
+      padding: 12px;
+      width: 236px;
+      height: 236px;
+      max-width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.15s;
+    }
+    .qr-frame:hover {
+      transform: scale(1.03);
+    }
+    .qr-frame img, .qr-frame canvas {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: contain;
+    }
+    .qr-hint-local {
+      display: none;
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #92400e;
+      line-height: 1.3;
+    }
+    .qr-hint-local.show {
+      display: block;
+    }
+
+    .judging-panel {
+      background: #f8fafc;
+      border: 4px solid var(--xmas-green);
+      border-radius: 24px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+    }
+    .judging-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .team-gallery {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      padding: 4px;
+      align-content: start;
+    }
+    .team-gallery.drag-over {
+      background: #dcfce7;
+      border-radius: 16px;
+      outline: 3px dashed var(--xmas-green);
+    }
+    .empty-dropzone {
+      grid-column: 1 / -1;
+      min-height: 290px;
+      border: 3px dashed #94a3b8;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      color: #475569;
+      font-weight: 900;
+      font-size: clamp(1.2rem, 1.8vw, 1.5rem);
+      gap: 10px;
+      background: white;
+    }
+
+    .team-card {
+      background: white;
+      border: 3px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 5px 14px rgba(0,0,0,0.07);
+      transition: transform 0.15s, border-color 0.15s;
+      animation: popInCard 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes popInCard {
+      from { transform: scale(0.85); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .team-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--xmas-red);
+    }
+    .team-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .group-badge {
+      background: linear-gradient(135deg, #d92638, #b91c1c);
+      color: white;
+      font-weight: 900;
+      font-size: 1.05rem;
+      padding: 3px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .submit-time {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #64748b;
+    }
+    .team-thumb-wrap {
+      width: 100%;
+      height: 155px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0f172a;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .team-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .team-thumb-badge {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      background: rgba(17, 24, 39, 0.84);
+      color: white;
+      font-size: 0.8rem;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      background: #fffbeb;
+      border: 2px solid #fde68a;
+      border-radius: 12px;
+      padding: 5px 7px;
+    }
+    .score-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: none;
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 900;
+      font-size: 1.15rem;
+      cursor: pointer;
+    }
+    .score-btn:hover { background: #fde047; }
+    .score-input {
+      width: 72px;
+      text-align: center;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 1.25rem;
+      color: var(--xmas-red);
+      border: 2px solid #fca5a5;
+      border-radius: 10px;
+      padding: 3px;
+      background: white;
+    }
+
+    .live-toast {
+      position: fixed;
+      top: 72px;
+      right: 24px;
+      background: linear-gradient(135deg, #15803d, #16a34a);
+      color: white;
+      font-weight: 900;
+      font-size: 1.25rem;
+      padding: 12px 24px;
+      border-radius: 999px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.22);
+      z-index: 2500;
+      transform: translateX(130%);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .live-toast.show {
+      transform: translateX(0);
+    }
+
+    /* Fullscreen Lightbox, Zoom QR, Settings & Ranking Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      z-index: 1500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+    .lightbox-box {
+      width: 97vw;
+      height: 95vh;
+      max-width: 1640px;
+      background: #ffffff;
+      border-radius: 26px;
+      border: 5px solid var(--xmas-gold);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .lightbox-header {
+      padding: 10px 22px;
+      background: linear-gradient(135deg, #ffe4e6, #fef3c7);
+      border-bottom: 3px solid var(--xmas-red);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .lightbox-team-input {
+      font-family: inherit;
+      font-weight: 900;
+      font-size: clamp(1.6rem, 2.8vw, 2.4rem);
+      color: var(--xmas-red-dark);
+      border: 2px dashed transparent;
+      background: transparent;
+      padding: 2px 10px;
+      border-radius: 12px;
+      width: 240px;
+    }
+    .lightbox-team-input:focus {
+      border-color: var(--xmas-red);
+      background: white;
+      outline: none;
+    }
+    .lightbox-stage {
+      flex: 1;
+      min-height: 0;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow: auto;
+    }
+    .lightbox-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 12px;
+      transition: transform 0.25s ease;
+    }
+    .lightbox-stage img.zoomed {
+      max-width: none;
+      max-height: none;
+      width: 145%;
+      cursor: zoom-out;
+    }
+    .lightbox-footer {
+      padding: 12px 24px;
+      background: #f8fafc;
+      border-top: 3px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .lightbox-score-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fffbeb;
+      border: 4px solid var(--xmas-gold);
+      padding: 8px 18px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.18);
+    }
+    .lightbox-score-input {
+      width: 110px;
+      text-align: center;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 2rem;
+      color: var(--xmas-red);
+      border: 3px solid #f87171;
+      border-radius: 14px;
+      padding: 2px 8px;
+      background: white;
+    }
+
+    .ranking-box, .settings-box, .zoom-qr-box {
+      width: 92vw;
+      max-width: 780px;
+      background: linear-gradient(135deg, #fffbeb 0%, #fff1f2 100%);
+      border-radius: 28px;
+      border: 5px solid var(--xmas-gold);
+      padding: 24px 30px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .settings-box {
+      max-width: 660px;
+      text-align: left;
+      background: white;
+    }
+    .settings-field {
+      margin-bottom: 14px;
+    }
+    .settings-field label {
+      display: block;
+      font-weight: 900;
+      font-size: 1.05rem;
+      margin-bottom: 5px;
+      color: #1e293b;
+    }
+    .settings-field input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 2px solid #94a3b8;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+    .settings-note {
+      font-size: 0.88rem;
+      color: #475569;
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    .zoom-qr-box {
+      max-width: 620px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .zoom-qr-canvas-wrap {
+      background: white;
+      padding: 18px;
+      border-radius: 24px;
+      border: 5px solid var(--xmas-green);
+      width: 400px;
+      height: 400px;
+      max-width: 80vw;
+      max-height: 80vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .zoom-qr-canvas-wrap img, .zoom-qr-canvas-wrap canvas {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: contain;
+    }
+
+    .ranking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 18px 0 22px;
+    }
+    .rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 22px;
+      border-radius: 18px;
+      font-weight: 900;
+      font-size: clamp(1.4rem, 2.3vw, 1.95rem);
+      background: white;
+      border: 3px solid #e2e8f0;
+    }
+    .rank-row.r1 { background: #fef08a; border-color: #eab308; color: #854d0e; }
+    .rank-row.r2 { background: #f1f5f9; border-color: #94a3b8; color: #334155; }
+    .rank-row.r3 { background: #ffedd5; border-color: #f97316; color: #9a3412; }
+
+    /* ===== STUDENT MOBILE UPLOAD UI ===== */
+    #studentUploadApp {
+      display: none;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+      z-index: 20;
+    }
+    body.student-mode #studentUploadApp {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .student-card {
+      background: rgba(255, 255, 255, 0.97);
+      border: 4px solid var(--xmas-red);
+      border-radius: 26px;
+      padding: 22px 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .student-title {
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: var(--xmas-red);
+      margin: 0;
+      line-height: 1.2;
+    }
+    .student-preview-box {
+      width: 100%;
+      min-height: 220px;
+      max-height: 360px;
+      background: #f8fafc;
+      border: 3px dashed #94a3b8;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 12px;
+      color: #64748b;
+      font-weight: 800;
+    }
+    .student-preview-box img {
+      max-width: 100%;
+      max-height: 330px;
+      object-fit: contain;
+      border-radius: 14px;
+    }
+    .student-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .student-big-btn {
+      width: 100%;
+      padding: 15px 16px;
+      border-radius: 18px;
+      border: none;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 1.15rem;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(0,0,0,0.12);
+    }
+    .student-big-btn.camera { background: var(--xmas-red); color: white; }
+    .student-big-btn.gallery { background: #fef3c7; color: #92400e; border: 2px solid var(--xmas-gold); }
+    .student-big-btn.send { background: var(--xmas-green); color: white; font-size: 1.3rem; padding: 17px; }
+    .student-big-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .student-success-badge {
+      background: linear-gradient(135deg, #dcfce7, #fef08a);
+      border: 4px solid var(--xmas-green);
+      border-radius: 22px;
+      padding: 20px 16px;
+    }
+    .student-group-num {
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: var(--xmas-red);
+      margin: 6px 0;
     }
 
     .bottom-nav {
@@ -541,7 +1173,7 @@
       width: 12px;
       height: 12px;
       top: -12px;
-      z-index: 1200;
+      z-index: 2000;
       animation: fall linear forwards;
     }
     @keyframes fall {
@@ -552,7 +1184,47 @@
 <body>
 
   <div class="snow-container" id="snowContainer"></div>
+  <div class="live-toast" id="liveToast">🎉 Group 1 submitted!</div>
 
+  <!-- ===== STUDENT MOBILE UPLOAD INTERFACE (AUTO-SHOWN WHEN SCANNING QR) ===== -->
+  <section id="studentUploadApp">
+    <div class="student-card">
+      <div style="font-weight:900; color:var(--xmas-green); font-size:1.05rem;">🎄 CEC ENGLISH CLUB • CHRISTMAS PARTY</div>
+      <h1 class="student-title">SUBMIT YOUR CHRISTMAS WISH!</h1>
+      <div id="studentConnStatus" class="conn-pill warn" style="align-self:center;">⏳ Connecting to screen...</div>
+
+      <div id="studentFormView" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="student-preview-box" id="studentPreviewBox">
+          <div style="font-size:3rem;">📸</div>
+          <div>Take a photo of your team's Christmas wish</div>
+        </div>
+
+        <div class="student-btn-row">
+          <button class="student-big-btn camera" onclick="document.getElementById('stuCameraInput').click()">📷 Take Photo</button>
+          <button class="student-big-btn gallery" onclick="document.getElementById('stuGalleryInput').click()">🖼 Choose Photo</button>
+        </div>
+        <input type="file" id="stuCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleStudentFileSelect(event)">
+        <input type="file" id="stuGalleryInput" accept="image/*" style="display:none;" onchange="handleStudentFileSelect(event)">
+
+        <button class="student-big-btn send" id="stuSendBtn" disabled onclick="submitStudentPhoto()">
+          🚀 SEND TO SCREEN
+        </button>
+        <div id="stuErrorMsg" style="color:#be123c; font-weight:800; font-size:0.95rem; display:none;"></div>
+      </div>
+
+      <div id="studentSuccessView" style="display:none; flex-direction:column; gap:14px;">
+        <div class="student-success-badge">
+          <div style="font-size:2.6rem;">🎉</div>
+          <div style="font-weight:900; font-size:1.25rem; color:#14532d;">PHOTO SENT TO SCREEN!</div>
+          <div style="font-weight:800; color:#475569; margin-top:4px;">Your team is:</div>
+          <div class="student-group-num" id="stuAssignedGroup">Group 1</div>
+        </div>
+        <button class="student-big-btn gallery" onclick="resetStudentForm()">📤 Submit Another Photo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PRESENTATION MODE ===== -->
   <div class="santa-tug-rig" id="santaTugRig">
     <svg width="360" height="120" viewBox="0 0 360 120" fill="none" xmlns="http://www.w3.org/2000/svg">
       <line x1="95" y1="68" x2="215" y2="74" stroke="#f59e0b" stroke-width="4" stroke-dasharray="6,4"/>
@@ -604,10 +1276,7 @@
             </div>
           </div>
           <h1>MERRY CHRISTMAS!<br><span style="color:var(--xmas-green);">A Special Visit from Santa</span></h1>
-          <p class="subtitle">“Don’t be shy! Speak English with Santa – Practice a little every day!”</p>
-          <div style="background:var(--xmas-gold-light); border:3px solid var(--xmas-gold); padding:14px 22px; border-radius:20px; font-weight:900; font-size:clamp(1.5rem, 2.25vw, 2rem); line-height:1.3;">
-            Warm-up Quiz • Surprise Video • Giao lưu cùng Ông già Noel • A Christmas Story • Vẽ thiệp nhóm!
-          </div>
+          <p class="subtitle">“Don’t be shy! Speak English! Practice every day!”</p>
         </div>
         <div class="img-stage">
           <img src="images/xmas_welcome.png" alt="Welcome Christmas">
@@ -615,16 +1284,16 @@
       </div>
     </section>
 
-    <!-- SLIDE 2: CHƯƠNG TRÌNH SINH HOẠT -->
+    <!-- SLIDE 2: CHRISTMAS PARTY AGENDA -->
     <section class="slide">
-      <h2>CHƯƠNG TRÌNH SINH HOẠT GIÁNG SINH (90 PHÚT)</h2>
+      <h2>CHRISTMAS PARTY AGENDA</h2>
       <div class="two-col">
-        <div style="display:flex; flex-direction:column; gap:12px;">
-          <div class="agenda-item" style="background:#ffe4e6;">1. <strong>Warm-up Quiz:</strong> Đố vui kiến thức Giáng sinh (6 câu)</div>
-          <div class="agenda-item" style="background:#fef3c7;">2. <strong>Surprise Video &amp; Welcome Santa:</strong> Xem video &amp; Đón Ông già Noel phát quà!</div>
-          <div class="agenda-item" style="background:#dcfce7;">3. <strong>A Christmas Story:</strong> Lắng nghe câu chuyện Giáng sinh của Ông già Noel</div>
-          <div class="agenda-item" style="background:#e0f2fe;">4. <strong>It's Asking Time!:</strong> Các đội đặt câu hỏi giao lưu cùng Ông già Noel</div>
-          <div class="agenda-item" style="background:#f3e8ff;">5. <strong>Group Activity &amp; Presentation:</strong> Vẽ thiệp Giáng sinh &amp; Thuyết trình ý nghĩa</div>
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="agenda-item" style="background:#ffe4e6;">1. Warm-up Quiz</div>
+          <div class="agenda-item" style="background:#fef3c7;">2. Surprise Video &amp; Welcome Santa</div>
+          <div class="agenda-item" style="background:#dcfce7;">3. A Christmas Story</div>
+          <div class="agenda-item" style="background:#e0f2fe;">4. It's Asking Time!</div>
+          <div class="agenda-item" style="background:#f3e8ff;">5. Group Activity: Writing Christmas Wishes</div>
         </div>
         <div class="img-stage">
           <img src="images/xmas_agenda.png" alt="Christmas Agenda">
@@ -636,12 +1305,8 @@
     <section class="slide">
       <div class="two-col">
         <div>
-          <span style="background:var(--xmas-red); color:white; padding:8px 22px; border-radius:999px; font-weight:900; font-size:1.4rem;">WARM-UP GAME</span>
-          <h1 style="margin-top:14px;">CHRISTMAS TRIVIA QUIZ!</h1>
-          <p class="subtitle">6 câu hỏi khởi động về lễ Giáng sinh! Các bạn giơ tay nhanh để chọn đáp án <strong>A, B, C</strong> hoặc <strong>D</strong> nhé!</p>
-          <div style="background:var(--xmas-green-light); border:3px solid var(--xmas-green); padding:16px 22px; border-radius:20px; font-weight:900; font-size:clamp(1.65rem, 2.45vw, 2.2rem); color:#14532d;">
-            Cùng khởi động không khí Giáng sinh trước giờ G!
-          </div>
+          <span style="background:var(--xmas-red); color:white; padding:10px 26px; border-radius:999px; font-weight:900; font-size:1.55rem;">WARM-UP GAME</span>
+          <h1 style="margin-top:20px; font-size:clamp(3.6rem, 6.2vw, 5.6rem);">CHRISTMAS TRIVIA QUIZ!</h1>
         </div>
         <div class="img-stage">
           <img src="images/xmas_quiz_intro.png" alt="Quiz Intro">
@@ -763,7 +1428,7 @@
       </div>
     </section>
 
-    <!-- SLIDE 10: CHỈ CHIẾU VIDEO ÔNG GIÀ NOEL -->
+    <!-- SLIDE 10: VIDEO -->
     <section class="slide">
       <div class="video-only-stage">
         <div class="video-frame-full">
@@ -786,22 +1451,19 @@
       </div>
     </section>
 
-    <!-- SLIDE 12: SLIDE TỔNG GIỚI THIỆU "A CHRISTMAS STORY" -->
+    <!-- SLIDE 12: A CHRISTMAS STORY COVER -->
     <section class="slide">
       <div class="chapter-cover">
         <span style="background:var(--xmas-red); color:white; padding:8px 26px; border-radius:999px; font-weight:900; font-size:1.45rem; margin-bottom:18px;">
           NEXT PART • STORYTELLING TIME
         </span>
-        <h1 style="font-size:clamp(3.6rem, 6.8vw, 6rem); margin:0 0 14px; color:var(--xmas-red);">
+        <h1 style="font-size:clamp(3.8rem, 7.2vw, 6.4rem); margin:0; color:var(--xmas-red);">
           A Christmas Story
         </h1>
-        <p style="font-size:clamp(1.95rem, 3vw, 2.75rem); font-weight:900; color:var(--xmas-green); margin:0;">
-          Life in Australia &amp; The True Spirit of Giving
-        </p>
       </div>
     </section>
 
-    <!-- SLIDE 13: SANTA'S STORY - PART 1 -->
+    <!-- SLIDE 13: STORY PART 1 -->
     <section class="slide">
       <h2>A CHRISTMAS STORY • PART 1 / 4</h2>
       <div class="story-layout">
@@ -822,7 +1484,7 @@
       </div>
     </section>
 
-    <!-- SLIDE 14: SANTA'S STORY - PART 2 -->
+    <!-- SLIDE 14: STORY PART 2 -->
     <section class="slide">
       <h2>A CHRISTMAS STORY • PART 2 / 4</h2>
       <div class="story-layout">
@@ -843,7 +1505,7 @@
       </div>
     </section>
 
-    <!-- SLIDE 15: SANTA'S STORY - PART 3 -->
+    <!-- SLIDE 15: STORY PART 3 -->
     <section class="slide">
       <h2>A CHRISTMAS STORY • PART 3 / 4</h2>
       <div class="story-layout">
@@ -864,7 +1526,7 @@
       </div>
     </section>
 
-    <!-- SLIDE 16: SANTA'S STORY - PART 4 -->
+    <!-- SLIDE 16: STORY PART 4 -->
     <section class="slide">
       <h2>A CHRISTMAS STORY • PART 4 / 4</h2>
       <div class="story-layout">
@@ -885,62 +1547,181 @@
       </div>
     </section>
 
-    <!-- SLIDE 17: "IT'S ASKING TIME!" -->
+    <!-- SLIDE 17: IT'S ASKING TIME -->
     <section class="slide">
       <div class="asking-time-stage">
-        <span style="background:var(--xmas-red); color:white; padding:8px 28px; border-radius:999px; font-weight:900; font-size:1.45rem;">
+        <span style="background:var(--xmas-red); color:white; padding:10px 30px; border-radius:999px; font-weight:900; font-size:1.55rem;">
           Q&amp;A WITH SANTA CLAUS
         </span>
-        <h1 style="font-size:clamp(4.4rem, 8.2vw, 7.2rem); margin:0; color:#1e3a8a; line-height:1.1;">
+        <h1 style="font-size:clamp(4.6rem, 8.6vw, 7.6rem); margin:0; color:#1e3a8a; line-height:1.1;">
           It's asking time!
         </h1>
-        <p style="font-size:clamp(1.75rem, 2.65vw, 2.35rem); font-weight:900; color:var(--xmas-green); margin:0;">
-          Các đội mở phiếu Handouts và đặt câu hỏi giao lưu cùng Ông già Noel nhé!
-        </p>
       </div>
     </section>
 
-    <!-- SLIDE 18: GROUP ACTIVITY - DESIGN & PRESENT CHRISTMAS CARDS -->
+    <!-- SLIDE 18: GROUP ACTIVITY - WRITING CHRISTMAS WISHES -->
     <section class="slide">
-      <h2>GROUP ACTIVITY: CHRISTMAS CARD DESIGN &amp; PRESENTATION</h2>
+      <h2>GROUP ACTIVITY: WRITING CHRISTMAS WISHES</h2>
       <div class="two-col">
         <div>
-          <div style="display:flex; flex-direction:column; gap:10px; font-size:clamp(1.45rem, 2.15vw, 1.9rem); font-weight:900;">
-            <div style="background:#ffe4e6; padding:12px 18px; border-radius:16px;">1. Mỗi đội thiết kế <strong>01 tấm thiệp Giáng sinh</strong> trên giấy A3/thiệp màu và viết lời chúc tiếng Anh.</div>
-            <div style="background:#dcfce7; padding:12px 18px; border-radius:16px;">2. Cử đại diện lên trình bày <strong>ý nghĩa tấm thiệp</strong> của đội trước Ông già Noel &amp; cả lớp (1 phút/đội).</div>
-            <div style="background:#fef3c7; padding:12px 18px; border-radius:16px; color:#92400e;">
-              <strong>Khung thuyết trình gợi ý:</strong><br>
-              “Hello Santa and everyone! This is Team ___’s Christmas card. We drew __________ because __________. We wish you __________! Merry Christmas!”
+          <div class="prize-box">
+            <div class="prize-title">🏆 EXCITING CASH PRIZES!</div>
+            <div class="prize-badges">
+              <span class="prize-pill first">🥇 1st Prize</span>
+              <span class="prize-pill second">🥈 2nd Prize</span>
+              <span class="prize-pill third">🥉 3rd Prize</span>
+            </div>
+            <div class="prize-cash-desc">
+              💵 Mystery Cash Prize:<br>
+              <span style="color:var(--xmas-red);">More than 1,000 VND</span> and <span style="color:var(--xmas-red);">less than 1,000,000 VND!</span> ✨
             </div>
           </div>
 
           <div class="timer-box">
-            <div style="font-weight:900; font-size:1.35rem;">THỜI GIAN LÀM THIỆP NHÓM (15 PHÚT)</div>
-            <div class="timer-num" id="cardTimer">15:00</div>
-            <div style="display:flex; gap:10px; justify-content:center;">
-              <button class="btn-pill active" onclick="startCardTimer()">▶ Bắt đầu</button>
-              <button class="btn-pill" onclick="stopCardTimer()">⏸ Tạm dừng</button>
-              <button class="btn-pill" onclick="resetCardTimer()">🔄 Đặt lại</button>
+            <div style="font-weight:900; font-size:1.45rem; color:#9f1222;">⏱ TIME LIMIT: 1 MINUTE</div>
+            <div class="timer-num" id="cardTimer">01:00</div>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+              <button class="btn-pill active" onclick="startCardTimer()">▶ Start</button>
+              <button class="btn-pill" onclick="stopCardTimer()">⏸ Pause</button>
+              <button class="btn-pill" onclick="resetCardTimer()">🔄 Reset</button>
             </div>
           </div>
         </div>
+
         <div class="img-stage">
-          <img src="images/xmas_card_making.png" alt="Making Christmas Cards">
+          <img src="images/xmas_prizes.png" alt="Christmas Competition Cash Prizes" onerror="this.style.display='none'; document.getElementById('prizeSvgFallback').style.display='block';">
+          <svg id="prizeSvgFallback" class="prize-svg-fallback" style="display:none;" viewBox="0 0 560 430" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="560" height="430" rx="28" fill="url(#prizeBg)"/>
+            <defs>
+              <linearGradient id="prizeBg" x1="0" y1="0" x2="560" y2="430" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FFFBEB"/>
+                <stop offset="0.5" stop-color="#FFE4E6"/>
+                <stop offset="1" stop-color="#DCFCE7"/>
+              </linearGradient>
+              <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop stop-color="#FDE047"/>
+                <stop offset="1" stop-color="#D97706"/>
+              </linearGradient>
+              <linearGradient id="silverGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop stop-color="#F1F5F9"/>
+                <stop offset="1" stop-color="#94A3B8"/>
+              </linearGradient>
+              <linearGradient id="bronzeGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop stop-color="#FDBA74"/>
+                <stop offset="1" stop-color="#C2410C"/>
+              </linearGradient>
+            </defs>
+            <path d="M85 40 Q280 14 475 40 L460 88 Q280 66 100 88 Z" fill="#D92638" stroke="#F59E0B" stroke-width="4"/>
+            <text x="280" y="69" text-anchor="middle" fill="#FEF08A" font-family="Nunito, sans-serif" font-size="25" font-weight="900">CHRISTMAS CASH PRIZES!</text>
+            <text x="58" y="155" fill="#F59E0B" font-family="Nunito, sans-serif" font-size="46" font-weight="900">?</text>
+            <text x="480" y="155" fill="#D92638" font-family="Nunito, sans-serif" font-size="46" font-weight="900">?</text>
+            <g transform="translate(52, 240)">
+              <rect x="0" y="34" width="138" height="122" rx="14" fill="url(#silverGrad)" stroke="#64748B" stroke-width="4"/>
+              <circle cx="69" cy="95" r="34" fill="#FFFFFF" stroke="#64748B" stroke-width="4"/>
+              <text x="69" y="106" text-anchor="middle" fill="#334155" font-family="Nunito, sans-serif" font-size="28" font-weight="900">2nd</text>
+              <path d="M40 -48 H98 L90 2 Q69 16 48 2 Z" fill="url(#silverGrad)" stroke="#475569" stroke-width="3.5"/>
+              <rect x="61" y="2" width="16" height="20" fill="#94A3B8"/>
+              <rect x="44" y="20" width="50" height="14" rx="4" fill="#475569"/>
+            </g>
+            <g transform="translate(204, 198)">
+              <rect x="0" y="42" width="152" height="156" rx="16" fill="url(#goldGrad)" stroke="#B45309" stroke-width="4.5"/>
+              <circle cx="76" cy="118" r="40" fill="#FEF9C3" stroke="#B45309" stroke-width="4.5"/>
+              <text x="76" y="130" text-anchor="middle" fill="#92400E" font-family="Nunito, sans-serif" font-size="34" font-weight="900">1st</text>
+              <path d="M36 -56 H116 L104 6 Q76 24 48 6 Z" fill="url(#goldGrad)" stroke="#92400E" stroke-width="4"/>
+              <rect x="66" y="8" width="20" height="22" fill="#D97706"/>
+              <rect x="44" y="26" width="64" height="16" rx="5" fill="#78350F"/>
+            </g>
+            <g transform="translate(370, 260)">
+              <rect x="0" y="30" width="138" height="106" rx="14" fill="url(#bronzeGrad)" stroke="#9A3412" stroke-width="4"/>
+              <circle cx="69" cy="84" r="32" fill="#FFEDD5" stroke="#9A3412" stroke-width="4"/>
+              <text x="69" y="95" text-anchor="middle" fill="#9A3412" font-family="Nunito, sans-serif" font-size="28" font-weight="900">3rd</text>
+              <path d="M42 -44 H96 L88 2 Q69 14 50 2 Z" fill="url(#bronzeGrad)" stroke="#9A3412" stroke-width="3.5"/>
+              <rect x="61" y="2" width="16" height="18" fill="#C2410C"/>
+              <rect x="44" y="18" width="50" height="12" rx="4" fill="#7C2D12"/>
+            </g>
+          </svg>
         </div>
       </div>
     </section>
 
-    <!-- SLIDE 19: GRAND FINALE - CONGRATULATIONS -->
+    <!-- SLIDE 19: DIRECT QR LIVE UPLOAD & FULLSCREEN SCORING -->
+    <section class="slide">
+      <h2>SCAN QR TO SUBMIT • LIVE SHOWCASE &amp; SCORING</h2>
+      <div class="qr-judging-layout">
+        <!-- Left: Live Direct QR Code -->
+        <div class="qr-panel">
+          <div style="display:flex; flex-direction:column; align-items:center; gap:6px;">
+            <span style="background:var(--xmas-red); color:white; padding:6px 18px; border-radius:999px; font-weight:900; font-size:1.15rem;">
+              📱 SCAN TO UPLOAD DIRECTLY
+            </span>
+            <span class="conn-pill warn" id="hostConnBadge">⏳ Initializing Live Room...</span>
+          </div>
+
+          <div class="qr-frame" id="qrFrame" title="Click to enlarge QR code" onclick="openZoomQr()">
+            <div id="qrCodeBox" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center;"></div>
+          </div>
+
+          <div class="qr-hint-local" id="localFileHint">
+            ⚠️ File đang mở từ ổ đĩa máy tính. Hãy đẩy lên <strong>Vercel / GitHub Pages</strong> (hoặc bấm <strong>⚙ Settings</strong> để nhập link web) để điện thoại học sinh quét QR gửi ảnh trực tiếp!
+          </div>
+
+          <div style="font-size:clamp(1.1rem, 1.55vw, 1.38rem); font-weight:900; color:#14532d; line-height:1.28;">
+            1. Scan QR &amp; snap your wish<br>
+            2. Auto-labeled: <strong>Group 1, 2, 3...</strong><br>
+            3. Click photo to zoom &amp; score!
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+            <button class="btn-pill blue sm" onclick="openZoomQr()">🔍 Zoom QR</button>
+            <button class="btn-pill sm" onclick="openLiveSettings()">⚙ Settings</button>
+          </div>
+        </div>
+
+        <!-- Right: Live Group Submissions & Scoreboard -->
+        <div class="judging-panel">
+          <div class="judging-toolbar">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span style="font-size:clamp(1.25rem, 1.85vw, 1.6rem); font-weight:900; color:var(--xmas-green);">
+                📸 LIVE GROUPS
+              </span>
+              <span id="groupCountPill" style="background:var(--xmas-red); color:white; padding:4px 14px; border-radius:999px; font-weight:900; font-size:1.05rem;">
+                0 Groups
+              </span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn-pill active sm" onclick="document.getElementById('teamPhotoInput').click()">📂 Add Photo</button>
+              <button class="btn-pill red sm" onclick="showTop3Ranking()">🏆 Top 3 Winners</button>
+              <button class="btn-pill sm" onclick="clearAllTeams()">🗑 Reset</button>
+              <input type="file" id="teamPhotoInput" accept="image/*" multiple style="display:none;" onchange="handleManualPhotos(event)">
+            </div>
+          </div>
+
+          <div class="team-gallery" id="teamGallery"
+               ondragover="handleDragOver(event)"
+               ondragleave="handleDragLeave(event)"
+               ondrop="handleDropPhotos(event)">
+            <div class="empty-dropzone" id="emptyDropzone">
+              <div style="font-size:3rem;">📡</div>
+              <div>Waiting for students to scan QR &amp; submit photos...</div>
+              <div style="font-size:1.02rem; color:#64748b;">
+                First submission becomes <strong>Group 1</strong>, next becomes <strong>Group 2</strong>, and so on!
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 20: GRAND FINALE -->
     <section class="slide">
       <h2>MERRY CHRISTMAS &amp; CONGRATULATIONS!</h2>
       <div class="two-col">
-        <div style="display:flex; flex-direction:column; gap:18px;">
-          <div style="background:#dcfce7; border:4px solid var(--xmas-green); padding:20px 24px; border-radius:22px; font-weight:900; font-size:clamp(1.75rem, 2.65vw, 2.35rem); color:#14532d; line-height:1.35;">
-            Cả lớp cùng gửi lời chúc Giáng sinh tới Ông già Noel:<br>
-            <span style="color:var(--xmas-red); font-size:clamp(2rem, 3.1vw, 2.8rem);">“We wish you a Merry Christmas and a Happy New Year!”</span>
+        <div style="display:flex; flex-direction:column; gap:22px;">
+          <div style="background:#dcfce7; border:4px solid var(--xmas-green); padding:26px 28px; border-radius:22px; font-weight:900; line-height:1.35;">
+            <span style="color:var(--xmas-red); font-size:clamp(2.2rem, 3.5vw, 3.2rem);">“We wish you a Merry Christmas and a Happy New Year!”</span>
           </div>
           <button class="btn-pill active" style="font-size:clamp(1.45rem, 2.1vw, 1.85rem); padding:14px 30px; align-self:flex-start;" onclick="celebrateFinale()">
-            🎉 PHÁO HOA &amp; NHẠC CHÚC MỪNG TỔNG KẾT
+            🎉 FIREWORKS &amp; CELEBRATION!
           </button>
         </div>
         <div class="img-stage">
@@ -951,9 +1732,106 @@
 
   </main>
 
+  <!-- FULLSCREEN LIGHTBOX MODAL FOR MC TO VIEW & SCORE EACH GROUP -->
+  <div class="modal-overlay" id="lightboxModal" onclick="if(event.target === this) closeLightbox()">
+    <div class="lightbox-box">
+      <div class="lightbox-header">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-size:1.8rem;">🎄</span>
+          <input type="text" class="lightbox-team-input" id="lightboxTeamName" oninput="updateCurrentTeamName(this.value)" />
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <button class="btn-pill sm" onclick="toggleLightboxZoom()">🔍 Zoom</button>
+          <button class="btn-pill sm" onclick="rotateLightboxImg()">↻ Rotate 90°</button>
+          <button class="btn-pill sm" onclick="navLightbox(-1)">⬅ Prev</button>
+          <button class="btn-pill sm" onclick="navLightbox(1)">Next ➡</button>
+          <button class="btn-pill red sm" onclick="closeLightbox()">✕ Close</button>
+        </div>
+      </div>
+
+      <div class="lightbox-stage">
+        <img id="lightboxImg" src="" alt="Group Christmas Wish" onclick="toggleLightboxZoom()">
+      </div>
+
+      <div class="lightbox-footer">
+        <div class="lightbox-score-bar">
+          <span style="font-weight:900; font-size:1.4rem; color:#92400e;">⭐ SCORE:</span>
+          <button class="btn-pill sm" onclick="adjustLightboxScore(-5)">-5</button>
+          <button class="btn-pill sm" onclick="adjustLightboxScore(-1)">-1</button>
+          <input type="number" step="any" class="lightbox-score-input" id="lightboxScoreInput" placeholder="0" oninput="setLightboxScore(this.value)">
+          <button class="btn-pill sm" onclick="adjustLightboxScore(1)">+1</button>
+          <button class="btn-pill sm" onclick="adjustLightboxScore(5)">+5</button>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn-pill active" onclick="cheerTeam()">🎉 Applause!</button>
+          <button class="btn-pill red" onclick="closeLightbox(); showTop3Ranking();">🏆 Top 3</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ZOOM QR MODAL FOR BACK-ROW STUDENTS -->
+  <div class="modal-overlay" id="zoomQrModal" onclick="if(event.target === this) closeZoomQr()">
+    <div class="zoom-qr-box">
+      <h1 style="font-size:clamp(2rem, 3.8vw, 3rem); margin:0;">📱 SCAN TO SUBMIT!</h1>
+      <div class="zoom-qr-canvas-wrap" id="zoomQrCodeBox"></div>
+      <div style="font-size:1.35rem; font-weight:900; color:var(--xmas-green);" id="zoomQrCounter">
+        Groups submitted: 0
+      </div>
+      <button class="btn-pill red" onclick="closeZoomQr()">✕ Close &amp; View Submissions</button>
+    </div>
+  </div>
+
+  <!-- LIVE CONNECTION SETTINGS MODAL -->
+  <div class="modal-overlay" id="settingsModal" onclick="if(event.target === this) closeLiveSettings()">
+    <div class="settings-box">
+      <h2 style="margin-bottom:14px;">⚙ Live QR Connection Settings</h2>
+
+      <div class="settings-field">
+        <label>1. Web URL (chỉ cần nhập nếu đang mở file offline từ máy tính):</label>
+        <input type="url" id="settingHostUrl" placeholder="Ví dụ: https://cec-christmas.vercel.app/" />
+        <div class="settings-note">Nếu bạn đã mở trực tiếp từ link Vercel / GitHub Pages thì để trống, hệ thống tự lấy link hiện tại.</div>
+      </div>
+
+      <div class="settings-field">
+        <label>2. Firebase Realtime Database URL (Tùy chọn — khuyên dùng nếu Wi-Fi trường chặn P2P):</label>
+        <input type="url" id="settingFirebaseUrl" placeholder="Ví dụ: https://my-club-default-rtdb.asia-southeast1.firebasedatabase.app" />
+        <div class="settings-note">Để trống để dùng chế độ <strong>PeerJS trực tiếp (không cần cài đặt)</strong>. Nếu dán link Firebase Realtime Database (bật quyền read/write), ảnh sẽ đi qua cổng HTTPS 100% ổn định trên mọi 4G/Wi-Fi.</div>
+      </div>
+
+      <div class="settings-field">
+        <label>3. Mã phòng hiện tại (Room ID):</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="settingRoomId" readonly style="background:#f1f5f9;" />
+          <button class="btn-pill sm" onclick="regenerateRoom()">🔄 Tạo phòng mới</button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:18px;">
+        <button class="btn-pill sm" onclick="closeLiveSettings()">Hủy</button>
+        <button class="btn-pill active sm" onclick="saveLiveSettings()">✅ Lưu &amp; Kết nối lại</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP 3 WINNERS PODIUM MODAL -->
+  <div class="modal-overlay" id="rankingModal" onclick="if(event.target === this) closeRanking()">
+    <div class="ranking-box">
+      <h1 style="font-size:clamp(2.4rem, 4.2vw, 3.6rem); margin-bottom:6px;">🏆 TOP 3 WINNERS!</h1>
+      <div style="font-size:1.3rem; font-weight:900; color:var(--xmas-green);">
+        Mystery Cash Prize: More than 1,000 VND &amp; less than 1,000,000 VND!
+      </div>
+      <div class="ranking-list" id="rankingList"></div>
+      <div style="display:flex; gap:12px; justify-content:center;">
+        <button class="btn-pill active" onclick="celebrateFinale()">🎉 Confetti!</button>
+        <button class="btn-pill red" onclick="closeRanking()">✕ Close</button>
+      </div>
+    </div>
+  </div>
+
   <footer class="bottom-nav">
-    <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">⬅ Trước</button>
-    <span class="slide-counter" id="slideCounter">Slide 1 / 19</span>
+    <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)" disabled>⬅ Trước</button>
+    <span class="slide-counter" id="slideCounter">Slide 1 / 20</span>
     <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Tiếp ➡</button>
   </footer>
 
@@ -961,8 +1839,9 @@
   <audio id="sfxPlayer"></audio>
 
   <script>
+    /* ===== SNOWFLAKES ===== */
     const snowContainer = document.getElementById('snowContainer');
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < 20; i++) {
       const flake = document.createElement('div');
       flake.className = 'snowflake';
       flake.textContent = ['❄', '❅', '❆'][i % 3];
@@ -973,9 +1852,228 @@
       snowContainer.appendChild(flake);
     }
 
+    const urlParams = new URLSearchParams(window.location.search);
+    const UPLOAD_ROOM_PARAM = urlParams.get('upload');
+    const UPLOAD_DB_PARAM = urlParams.get('db') || '';
+
+    const PEER_CONFIG = {
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun2.l.google.com:19302' }
+        ]
+      }
+    };
+
+    /* =====================================================================
+       MODE A: STUDENT MOBILE UPLOAD MODE (WHEN SCANNED FROM QR CODE)
+       ===================================================================== */
+    let studentPeer = null;
+    let studentCompressedDataUrl = '';
+
+    if (UPLOAD_ROOM_PARAM) {
+      document.body.classList.add('student-mode');
+      document.title = 'Submit Christmas Wish - CEC English Club';
+      window.addEventListener('load', initStudentMode);
+    }
+
+    function setStudentStatus(text, type) {
+      const el = document.getElementById('studentConnStatus');
+      el.textContent = text;
+      el.className = 'conn-pill' + (type === 'ok' ? '' : type === 'err' ? ' err' : ' warn');
+    }
+
+    function initStudentMode() {
+      if (UPLOAD_DB_PARAM) {
+        setStudentStatus('🟢 Ready to submit to screen!', 'ok');
+        return;
+      }
+      if (typeof Peer === 'undefined') {
+        setStudentStatus('⚠️ Network slow, retrying...', 'warn');
+        setTimeout(initStudentMode, 1000);
+        return;
+      }
+      studentPeer = new Peer(PEER_CONFIG);
+      studentPeer.on('open', () => {
+        setStudentStatus('🟢 Connected! Ready to send photo', 'ok');
+      });
+      studentPeer.on('error', (err) => {
+        setStudentStatus('⚠️ Reconnecting... (' + (err.type || 'network') + ')', 'warn');
+      });
+    }
+
+    function handleStudentFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      document.getElementById('stuErrorMsg').style.display = 'none';
+      const box = document.getElementById('studentPreviewBox');
+      box.innerHTML = '<div>⏳ Processing photo...</div>';
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const MAX_DIM = 1280;
+          let w = img.width;
+          let h = img.height;
+          if (w > MAX_DIM || h > MAX_DIM) {
+            if (w >= h) {
+              h = Math.round(h * (MAX_DIM / w));
+              w = MAX_DIM;
+            } else {
+              w = Math.round(w * (MAX_DIM / h));
+              h = MAX_DIM;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          studentCompressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+
+          box.innerHTML = `<img src="${studentCompressedDataUrl}" alt="Preview">`;
+          document.getElementById('stuSendBtn').disabled = false;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    async function submitStudentPhoto() {
+      if (!studentCompressedDataUrl) return;
+      const btn = document.getElementById('stuSendBtn');
+      const errEl = document.getElementById('stuErrorMsg');
+      btn.disabled = true;
+      btn.textContent = '⏳ Sending to screen...';
+      errEl.style.display = 'none';
+
+      if (UPLOAD_DB_PARAM) {
+        try {
+          const cleanDb = UPLOAD_DB_PARAM.replace(/\/+$/, '');
+          const res = await fetch(`${cleanDb}/rooms/${encodeURIComponent(UPLOAD_ROOM_PARAM)}/submissions.json`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ image: studentCompressedDataUrl, ts: Date.now() })
+          });
+          if (!res.ok) throw new Error('Upload rejected (' + res.status + ')');
+          let groupLabel = 'Submitted!';
+          try {
+            const countRes = await fetch(`${cleanDb}/rooms/${encodeURIComponent(UPLOAD_ROOM_PARAM)}/submissions.json?shallow=true`);
+            const keysObj = await countRes.json();
+            if (keysObj && typeof keysObj === 'object') {
+              groupLabel = 'Group ' + Object.keys(keysObj).length;
+            }
+          } catch (_) {}
+          showStudentSuccess(groupLabel);
+        } catch (err) {
+          errEl.textContent = '❌ Upload failed. Please tap Send again!';
+          errEl.style.display = 'block';
+          btn.disabled = false;
+          btn.textContent = '🔄 RETRY SEND';
+        }
+        return;
+      }
+
+      try {
+        if (!studentPeer || studentPeer.destroyed) {
+          studentPeer = new Peer(PEER_CONFIG);
+          await new Promise((resolve, reject) => {
+            const t = setTimeout(() => reject(new Error('timeout')), 9000);
+            studentPeer.once('open', () => { clearTimeout(t); resolve(); });
+            studentPeer.once('error', (e) => { clearTimeout(t); reject(e); });
+          });
+        } else if (studentPeer.disconnected) {
+          studentPeer.reconnect();
+        }
+
+        const conn = studentPeer.connect(UPLOAD_ROOM_PARAM, { reliable: true });
+        let finished = false;
+        const timeoutTimer = setTimeout(() => {
+          if (!finished) {
+            finished = true;
+            try { conn.close(); } catch (_) {}
+            errEl.textContent = '⚠️ Connection slow on this network. Please tap Send again (or switch between Wi-Fi / 4G).';
+            errEl.style.display = 'block';
+            btn.disabled = false;
+            btn.textContent = '🔄 RETRY SEND';
+          }
+        }, 16000);
+
+        conn.on('open', () => {
+          const CHUNK_SIZE = 32000;
+          const totalChunks = Math.ceil(studentCompressedDataUrl.length / CHUNK_SIZE);
+          const transferId = 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+          conn.send({ type: 'img_start', transferId, totalChunks });
+          for (let i = 0; i < totalChunks; i++) {
+            conn.send({
+              type: 'img_chunk',
+              transferId,
+              index: i,
+              chunk: studentCompressedDataUrl.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE)
+            });
+          }
+          conn.send({ type: 'img_end', transferId });
+        });
+
+        conn.on('data', (msg) => {
+          if (msg && msg.type === 'ack' && !finished) {
+            finished = true;
+            clearTimeout(timeoutTimer);
+            showStudentSuccess(msg.groupName || 'Submitted!');
+            setTimeout(() => { try { conn.close(); } catch (_) {} }, 500);
+          }
+        });
+
+        conn.on('error', () => {
+          if (!finished) {
+            finished = true;
+            clearTimeout(timeoutTimer);
+            errEl.textContent = '❌ Could not reach screen. Please tap Send again!';
+            errEl.style.display = 'block';
+            btn.disabled = false;
+            btn.textContent = '🔄 RETRY SEND';
+          }
+        });
+      } catch (e) {
+        errEl.textContent = '❌ Network error. Please tap Send again!';
+        errEl.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = '🔄 RETRY SEND';
+      }
+    }
+
+    function showStudentSuccess(groupLabel) {
+      document.getElementById('stuAssignedGroup').textContent = groupLabel;
+      document.getElementById('studentFormView').style.display = 'none';
+      document.getElementById('studentSuccessView').style.display = 'flex';
+      launchConfetti(60);
+    }
+
+    function resetStudentForm() {
+      studentCompressedDataUrl = '';
+      document.getElementById('studentPreviewBox').innerHTML = `
+        <div style="font-size:3rem;">📸</div>
+        <div>Take a photo of your team's Christmas wish</div>`;
+      const btn = document.getElementById('stuSendBtn');
+      btn.disabled = true;
+      btn.textContent = '🚀 SEND TO SCREEN';
+      document.getElementById('stuErrorMsg').style.display = 'none';
+      document.getElementById('studentSuccessView').style.display = 'none';
+      document.getElementById('studentFormView').style.display = 'flex';
+    }
+
+
+    /* =====================================================================
+       MODE B: PRESENTATION & LIVE RECEIVER MODE
+       ===================================================================== */
     let currentSlide = 0;
     const slides = document.querySelectorAll('.slide');
     const totalSlides = slides.length;
+    document.getElementById('slideCounter').textContent = `Slide 1 / ${totalSlides}`;
+
     let bgmPlaying = false;
     let sfxStopTimer = null;
 
@@ -1065,9 +2163,30 @@
       document.getElementById('slideCounter').textContent = `Slide ${currentSlide + 1} / ${totalSlides}`;
       document.getElementById('prevBtn').disabled = currentSlide === 0;
       document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+
+      if (currentSlide === 18 && hostPeer && hostPeer.disconnected && !hostPeer.destroyed) {
+        hostPeer.reconnect();
+      }
     }
 
     document.addEventListener('keydown', (e) => {
+      if (UPLOAD_ROOM_PARAM) return;
+      if (e.key === 'Escape') {
+        closeLightbox();
+        closeRanking();
+        closeZoomQr();
+        closeLiveSettings();
+        return;
+      }
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+      const lbOpen = document.getElementById('lightboxModal').classList.contains('open');
+      if (lbOpen) {
+        if (e.key === 'ArrowRight') navLightbox(1);
+        if (e.key === 'ArrowLeft') navLightbox(-1);
+        return;
+      }
+
       if (e.key === 'ArrowRight' || e.key === 'PageDown') changeSlide(1);
       if (e.key === 'ArrowLeft' || e.key === 'PageUp') changeSlide(-1);
     });
@@ -1079,36 +2198,503 @@
         launchConfetti(45);
       } else {
         btn.classList.add('wrong');
+        playAudio('audio/sfx_wrong.mp3');
       }
     }
 
-    let cardSec = 900;
+    /* ===== SLIDE 18: 1-MINUTE COUNTDOWN TIMER ===== */
+    let cardSec = 60;
     let cardInterval = null;
+
     function updateCardTimerDisplay() {
+      const el = document.getElementById('cardTimer');
+      if (cardSec === 0) {
+        el.textContent = "TIME'S UP!";
+        el.classList.add('urgent');
+        return;
+      }
       const m = String(Math.floor(cardSec / 60)).padStart(2, '0');
       const s = String(cardSec % 60).padStart(2, '0');
-      document.getElementById('cardTimer').textContent = `${m}:${s}`;
+      el.textContent = `${m}:${s}`;
+      if (cardSec <= 10) {
+        el.classList.add('urgent');
+      } else {
+        el.classList.remove('urgent');
+      }
     }
+
     function startCardTimer() {
       if (cardInterval) return;
+      if (cardSec <= 0) cardSec = 60;
+      updateCardTimerDisplay();
       cardInterval = setInterval(() => {
         if (cardSec > 0) {
           cardSec--;
           updateCardTimerDisplay();
-        } else {
-          stopCardTimer();
-          playAudio('audio/sfx_timeup.mp3');
+          if (cardSec === 0) {
+            stopCardTimer();
+            playAudio('audio/sfx_timeup.mp3');
+            launchConfetti(50);
+          }
         }
       }, 1000);
     }
+
     function stopCardTimer() {
       clearInterval(cardInterval);
       cardInterval = null;
     }
+
     function resetCardTimer() {
       stopCardTimer();
-      cardSec = 900;
+      cardSec = 60;
       updateCardTimerDisplay();
+    }
+
+    /* ===== SLIDE 19: DIRECT LIVE QR RECEIVER & SCORING ===== */
+    const LS_ROOM_KEY = 'cec_xmas_live_room';
+    const LS_HOSTURL_KEY = 'cec_xmas_custom_host_url';
+    const LS_FBURL_KEY = 'cec_xmas_firebase_db_url';
+
+    let roomId = sessionStorage.getItem(LS_ROOM_KEY) || ('cec-xmas-' + Math.random().toString(36).slice(2, 8));
+    sessionStorage.setItem(LS_ROOM_KEY, roomId);
+
+    let customHostUrl = localStorage.getItem(LS_HOSTURL_KEY) || '';
+    let firebaseDbUrl = localStorage.getItem(LS_FBURL_KEY) || '';
+
+    let hostPeer = null;
+    let fbPollInterval = null;
+    const seenFirebaseKeys = new Set();
+    const incomingTransfers = {};
+
+    let teams = [];
+    let activeLightboxIdx = -1;
+
+    function getStudentUploadUrl() {
+      let base = '';
+      if (customHostUrl) {
+        base = customHostUrl.split('?')[0];
+      } else if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+        base = window.location.origin + window.location.pathname;
+      } else {
+        return '';
+      }
+      let full = `${base}?upload=${encodeURIComponent(roomId)}`;
+      if (firebaseDbUrl) {
+        full += `&db=${encodeURIComponent(firebaseDbUrl.replace(/\/+$/, ''))}`;
+      }
+      return full;
+    }
+
+    function renderQrInto(containerId, sizePx) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = '';
+      const targetUrl = getStudentUploadUrl();
+
+      if (!targetUrl) {
+        container.innerHTML = `
+          <div style="color:#64748b; font-weight:900; font-size:0.95rem; padding:12px;">
+            <div style="font-size:2.4rem; margin-bottom:6px;">🌐</div>
+            Upload file lên web<br>(Vercel / GitHub Pages)<br>để hiện mã QR trực tiếp
+          </div>`;
+        return;
+      }
+
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(container, {
+          text: targetUrl,
+          width: sizePx,
+          height: sizePx,
+          colorDark: '#111827',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } else {
+        const img = document.createElement('img');
+        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=${sizePx}x${sizePx}&margin=6&data=${encodeURIComponent(targetUrl)}`;
+        img.alt = 'QR Code';
+        container.appendChild(img);
+      }
+    }
+
+    function setHostBadge(text, type) {
+      const el = document.getElementById('hostConnBadge');
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'conn-pill' + (type === 'ok' ? '' : type === 'err' ? ' err' : ' warn');
+    }
+
+    function startLiveReceiver() {
+      if (UPLOAD_ROOM_PARAM) return;
+
+      if (hostPeer) {
+        try { hostPeer.destroy(); } catch (_) {}
+        hostPeer = null;
+      }
+      if (fbPollInterval) {
+        clearInterval(fbPollInterval);
+        fbPollInterval = null;
+      }
+
+      const isLocal = window.location.protocol === 'file:' && !customHostUrl;
+      document.getElementById('localFileHint').classList.toggle('show', isLocal);
+
+      renderQrInto('qrCodeBox', 210);
+
+      if (firebaseDbUrl) {
+        const cleanDb = firebaseDbUrl.replace(/\/+$/, '');
+        setHostBadge('🟢 Live Cloud (Firebase)', 'ok');
+        const pollFirebase = async () => {
+          try {
+            const res = await fetch(`${cleanDb}/rooms/${encodeURIComponent(roomId)}/submissions.json?shallow=true`);
+            if (!res.ok) return;
+            const keysObj = await res.json();
+            if (!keysObj || typeof keysObj !== 'object') return;
+            const newKeys = Object.keys(keysObj).filter(k => !seenFirebaseKeys.has(k));
+            if (newKeys.length === 0) return;
+
+            const fetched = [];
+            for (const key of newKeys) {
+              seenFirebaseKeys.add(key);
+              const itemRes = await fetch(`${cleanDb}/rooms/${encodeURIComponent(roomId)}/submissions/${key}.json`);
+              const item = await itemRes.json();
+              if (item && item.image) {
+                fetched.push({ key, image: item.image, ts: item.ts || Date.now() });
+              }
+            }
+            fetched.sort((a, b) => a.ts - b.ts);
+            fetched.forEach(item => addSubmittedTeamPhoto(item.image, item.ts));
+          } catch (_) {}
+        };
+        pollFirebase();
+        fbPollInterval = setInterval(pollFirebase, 2000);
+        return;
+      }
+
+      if (typeof Peer === 'undefined') {
+        setHostBadge('⏳ Loading live receiver...', 'warn');
+        setTimeout(startLiveReceiver, 900);
+        return;
+      }
+
+      setHostBadge('⏳ Connecting Live Room...', 'warn');
+      hostPeer = new Peer(roomId, PEER_CONFIG);
+
+      hostPeer.on('open', (id) => {
+        roomId = id;
+        sessionStorage.setItem(LS_ROOM_KEY, roomId);
+        renderQrInto('qrCodeBox', 210);
+        setHostBadge(isLocal ? '⚠️ Open via Web Link for QR' : '🟢 Live • Ready to Receive', isLocal ? 'warn' : 'ok');
+      });
+
+      hostPeer.on('connection', (conn) => {
+        conn.on('data', (msg) => {
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 'img_start') {
+            incomingTransfers[msg.transferId] = {
+              chunks: new Array(msg.totalChunks),
+              received: 0,
+              total: msg.totalChunks
+            };
+          } else if (msg.type === 'img_chunk') {
+            const tx = incomingTransfers[msg.transferId];
+            if (tx && msg.index >= 0 && msg.index < tx.total) {
+              if (tx.chunks[msg.index] === undefined) tx.received++;
+              tx.chunks[msg.index] = msg.chunk;
+            }
+          } else if (msg.type === 'img_end') {
+            const tx = incomingTransfers[msg.transferId];
+            if (tx && tx.received === tx.total) {
+              const fullDataUrl = tx.chunks.join('');
+              delete incomingTransfers[msg.transferId];
+              const assignedName = addSubmittedTeamPhoto(fullDataUrl);
+              try { conn.send({ type: 'ack', groupName: assignedName }); } catch (_) {}
+            }
+          }
+        });
+      });
+
+      hostPeer.on('disconnected', () => {
+        setHostBadge('⚠️ Reconnecting...', 'warn');
+        if (hostPeer && !hostPeer.destroyed) {
+          setTimeout(() => { try { hostPeer.reconnect(); } catch (_) {} }, 1500);
+        }
+      });
+
+      hostPeer.on('error', (err) => {
+        if (err.type === 'unavailable-id') {
+          roomId = 'cec-xmas-' + Math.random().toString(36).slice(2, 8);
+          sessionStorage.setItem(LS_ROOM_KEY, roomId);
+          startLiveReceiver();
+        } else {
+          setHostBadge('⚠️ Live offline (check internet)', 'err');
+        }
+      });
+    }
+
+    if (!UPLOAD_ROOM_PARAM) {
+      window.addEventListener('load', startLiveReceiver);
+    }
+
+    function formatTimeNow(ts) {
+      const d = ts ? new Date(ts) : new Date();
+      return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    let toastTimer = null;
+    function showLiveToast(text) {
+      const el = document.getElementById('liveToast');
+      el.textContent = text;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function addSubmittedTeamPhoto(imgUrl, ts) {
+      const groupNum = teams.length + 1;
+      const groupName = `Group ${groupNum}`;
+      teams.push({
+        id: Date.now() + Math.random(),
+        name: groupName,
+        imgUrl: imgUrl,
+        score: '',
+        rotation: 0,
+        time: formatTimeNow(ts)
+      });
+      renderTeamGallery();
+      playAudio('audio/sfx_correct.mp3');
+      showLiveToast(`🎉 ${groupName} vừa gửi bài lên màn hình!`);
+      return groupName;
+    }
+
+    function handleManualPhotos(event) {
+      addManualFiles(event.target.files);
+      event.target.value = '';
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      document.getElementById('teamGallery').classList.add('drag-over');
+    }
+
+    function handleDragLeave(e) {
+      document.getElementById('teamGallery').classList.remove('drag-over');
+    }
+
+    function handleDropPhotos(e) {
+      e.preventDefault();
+      document.getElementById('teamGallery').classList.remove('drag-over');
+      if (e.dataTransfer && e.dataTransfer.files) {
+        addManualFiles(e.dataTransfer.files);
+      }
+    }
+
+    function addManualFiles(fileList) {
+      Array.from(fileList).forEach((file) => {
+        if (!file.type.startsWith('image/')) return;
+        const url = URL.createObjectURL(file);
+        addSubmittedTeamPhoto(url);
+      });
+    }
+
+    function updateGroupCounters() {
+      const n = teams.length;
+      document.getElementById('groupCountPill').textContent = `${n} ${n === 1 ? 'Group' : 'Groups'}`;
+      document.getElementById('zoomQrCounter').textContent = `Groups submitted: ${n}`;
+    }
+
+    function renderTeamGallery() {
+      updateGroupCounters();
+      const gallery = document.getElementById('teamGallery');
+      if (teams.length === 0) {
+        gallery.innerHTML = `
+          <div class="empty-dropzone" id="emptyDropzone">
+            <div style="font-size:3rem;">📡</div>
+            <div>Waiting for students to scan QR &amp; submit photos...</div>
+            <div style="font-size:1.02rem; color:#64748b;">
+              First submission becomes <strong>Group 1</strong>, next becomes <strong>Group 2</strong>, and so on!
+            </div>
+          </div>`;
+        return;
+      }
+
+      gallery.innerHTML = teams.map((t, idx) => `
+        <div class="team-card">
+          <div class="team-card-header">
+            <span class="group-badge">${escapeHtml(t.name)}</span>
+            <span class="submit-time">🕒 ${escapeHtml(t.time || '')}</span>
+          </div>
+          <div class="team-thumb-wrap" onclick="openLightbox(${idx})">
+            <img src="${t.imgUrl}" alt="${escapeHtml(t.name)}" style="transform: rotate(${t.rotation}deg);">
+            <span class="team-thumb-badge">🔍 Fullscreen</span>
+          </div>
+          <div class="score-row">
+            <span style="font-weight:900; font-size:0.9rem; color:#92400e;">Pts:</span>
+            <button class="score-btn" onclick="changeTeamScore(${idx}, -1)">−</button>
+            <input type="number" step="any" class="score-input" value="${t.score}" placeholder="0"
+                   oninput="teams[${idx}].score = this.value" />
+            <button class="score-btn" onclick="changeTeamScore(${idx}, 1)">+</button>
+            <button class="score-btn" style="background:#ffe4e6; color:#be123c;" title="Remove" onclick="removeTeam(${idx})">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function changeTeamScore(idx, delta) {
+      const cur = parseFloat(teams[idx].score) || 0;
+      teams[idx].score = Math.max(0, Math.round((cur + delta) * 10) / 10);
+      renderTeamGallery();
+    }
+
+    function removeTeam(idx) {
+      teams.splice(idx, 1);
+      teams.forEach((t, i) => {
+        if (/^Group \d+$/.test(t.name)) {
+          t.name = `Group ${i + 1}`;
+        }
+      });
+      renderTeamGallery();
+    }
+
+    function clearAllTeams() {
+      if (teams.length === 0) return;
+      if (confirm('Xóa toàn bộ ảnh và điểm các nhóm để bắt đầu lượt mới?')) {
+        teams = [];
+        renderTeamGallery();
+      }
+    }
+
+    /* ===== FULLSCREEN LIGHTBOX ===== */
+    function openLightbox(idx) {
+      if (idx < 0 || idx >= teams.length) return;
+      activeLightboxIdx = idx;
+      const img = document.getElementById('lightboxImg');
+      img.classList.remove('zoomed');
+      syncLightboxUI();
+      document.getElementById('lightboxModal').classList.add('open');
+    }
+
+    function syncLightboxUI() {
+      const t = teams[activeLightboxIdx];
+      if (!t) return;
+      document.getElementById('lightboxTeamName').value = t.name;
+      const img = document.getElementById('lightboxImg');
+      img.src = t.imgUrl;
+      img.style.transform = `rotate(${t.rotation}deg)`;
+      document.getElementById('lightboxScoreInput').value = t.score;
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightboxModal').classList.remove('open');
+      renderTeamGallery();
+    }
+
+    function navLightbox(step) {
+      if (teams.length === 0) return;
+      activeLightboxIdx = (activeLightboxIdx + step + teams.length) % teams.length;
+      document.getElementById('lightboxImg').classList.remove('zoomed');
+      syncLightboxUI();
+    }
+
+    function rotateLightboxImg() {
+      if (activeLightboxIdx < 0) return;
+      teams[activeLightboxIdx].rotation = (teams[activeLightboxIdx].rotation + 90) % 360;
+      syncLightboxUI();
+    }
+
+    function toggleLightboxZoom() {
+      document.getElementById('lightboxImg').classList.toggle('zoomed');
+    }
+
+    function updateCurrentTeamName(val) {
+      if (activeLightboxIdx < 0) return;
+      teams[activeLightboxIdx].name = val;
+    }
+
+    function adjustLightboxScore(delta) {
+      if (activeLightboxIdx < 0) return;
+      const cur = parseFloat(teams[activeLightboxIdx].score) || 0;
+      const next = Math.max(0, Math.round((cur + delta) * 10) / 10);
+      teams[activeLightboxIdx].score = next;
+      document.getElementById('lightboxScoreInput').value = next;
+    }
+
+    function setLightboxScore(val) {
+      if (activeLightboxIdx < 0) return;
+      teams[activeLightboxIdx].score = val;
+    }
+
+    function cheerTeam() {
+      playAudio('audio/sfx_correct.mp3');
+      launchConfetti(55);
+    }
+
+    /* ===== ZOOM QR MODAL ===== */
+    function openZoomQr() {
+      renderQrInto('zoomQrCodeBox', 360);
+      updateGroupCounters();
+      document.getElementById('zoomQrModal').classList.add('open');
+    }
+    function closeZoomQr() {
+      document.getElementById('zoomQrModal').classList.remove('open');
+    }
+
+    /* ===== LIVE SETTINGS MODAL ===== */
+    function openLiveSettings() {
+      document.getElementById('settingHostUrl').value = customHostUrl;
+      document.getElementById('settingFirebaseUrl').value = firebaseDbUrl;
+      document.getElementById('settingRoomId').value = roomId;
+      document.getElementById('settingsModal').classList.add('open');
+    }
+    function closeLiveSettings() {
+      document.getElementById('settingsModal').classList.remove('open');
+    }
+    function regenerateRoom() {
+      roomId = 'cec-xmas-' + Math.random().toString(36).slice(2, 8);
+      sessionStorage.setItem(LS_ROOM_KEY, roomId);
+      seenFirebaseKeys.clear();
+      document.getElementById('settingRoomId').value = roomId;
+    }
+    function saveLiveSettings() {
+      customHostUrl = document.getElementById('settingHostUrl').value.trim();
+      firebaseDbUrl = document.getElementById('settingFirebaseUrl').value.trim();
+      localStorage.setItem(LS_HOSTURL_KEY, customHostUrl);
+      localStorage.setItem(LS_FBURL_KEY, firebaseDbUrl);
+      closeLiveSettings();
+      startLiveReceiver();
+    }
+
+    /* ===== TOP 3 WINNERS MODAL ===== */
+    function showTop3Ranking() {
+      const listEl = document.getElementById('rankingList');
+      if (teams.length === 0) {
+        listEl.innerHTML = `<div class="rank-row">No groups submitted yet!</div>`;
+      } else {
+        const sorted = [...teams].sort((a, b) => (parseFloat(b.score) || 0) - (parseFloat(a.score) || 0));
+        const medals = ['🥇 1st Prize', '🥈 2nd Prize', '🥉 3rd Prize'];
+        const cls = ['r1', 'r2', 'r3'];
+        listEl.innerHTML = sorted.slice(0, 5).map((t, i) => `
+          <div class="rank-row ${cls[i] || ''}">
+            <span>${medals[i] || `#${i + 1}`} — ${escapeHtml(t.name)}</span>
+            <span>⭐ ${t.score === '' ? 0 : t.score} pts</span>
+          </div>
+        `).join('');
+        celebrateFinale();
+      }
+      document.getElementById('rankingModal').classList.add('open');
+    }
+
+    function closeRanking() {
+      document.getElementById('rankingModal').classList.remove('open');
     }
 
     function celebrateFinale() {
