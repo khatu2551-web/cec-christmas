@@ -1050,9 +1050,9 @@
     #studentUploadApp {
       display: none;
       width: 100%;
-      max-width: 520px;
+      max-width: 500px;
       margin: 0 auto;
-      padding: 20px 16px 40px;
+      padding: 14px 14px 32px;
       z-index: 20;
     }
     body.student-mode #studentUploadApp {
@@ -1080,8 +1080,8 @@
     }
     .student-preview-box {
       width: 100%;
-      min-height: 220px;
-      max-height: 360px;
+      min-height: 190px;
+      max-height: 300px;
       background: #f8fafc;
       border: 3px dashed #94a3b8;
       border-radius: 20px;
@@ -1096,7 +1096,7 @@
     }
     .student-preview-box img {
       max-width: 100%;
-      max-height: 330px;
+      max-height: 276px;
       object-fit: contain;
       border-radius: 14px;
     }
@@ -1914,7 +1914,7 @@
       reader.onload = (e) => {
         const img = new Image();
         img.onload = () => {
-          const MAX_DIM = 1280;
+          const MAX_DIM = 1200;
           let w = img.width;
           let h = img.height;
           if (w > MAX_DIM || h > MAX_DIM) {
@@ -1931,7 +1931,7 @@
           canvas.height = h;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
-          studentCompressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          studentCompressedDataUrl = canvas.toDataURL('image/jpeg', 0.75);
 
           box.innerHTML = `<img src="${studentCompressedDataUrl}" alt="Preview">`;
           document.getElementById('stuSendBtn').disabled = false;
@@ -1958,7 +1958,12 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ image: studentCompressedDataUrl, ts: Date.now() })
           });
-          if (!res.ok) throw new Error('Upload rejected (' + res.status + ')');
+          if (!res.ok) {
+            if (res.status === 401 || res.status === 403) {
+              throw new Error('Firebase Rules bị khóa (401). Hãy bật Test mode trên Firebase!');
+            }
+            throw new Error('Upload rejected (' + res.status + ')');
+          }
           let groupLabel = 'Submitted!';
           try {
             const countRes = await fetch(`${cleanDb}/rooms/${encodeURIComponent(UPLOAD_ROOM_PARAM)}/submissions.json?shallow=true`);
@@ -1969,7 +1974,7 @@
           } catch (_) {}
           showStudentSuccess(groupLabel);
         } catch (err) {
-          errEl.textContent = '❌ Upload failed. Please tap Send again!';
+          errEl.textContent = '❌ ' + (err.message || 'Upload failed. Please tap Send again!');
           errEl.style.display = 'block';
           btn.disabled = false;
           btn.textContent = '🔄 RETRY SEND';
@@ -2251,7 +2256,15 @@
       updateCardTimerDisplay();
     }
 
-    /* ===== SLIDE 19: DIRECT LIVE QR RECEIVER & SCORING ===== */
+    /* ===== SLIDE 19: DIRECT LIVE QR RECEIVER & SCORING (FIREBASE BUILT-IN) ===== */
+    const DEFAULT_WEB_HOST = 'https://cec-christmas.vercel.app/';
+    const DEFAULT_FIREBASE_DB_ID = 'cec-christmas-default-rtdb';
+    const DEFAULT_FIREBASE_CANDIDATES = [
+      `https://${DEFAULT_FIREBASE_DB_ID}.asia-southeast1.firebasedatabase.app`,
+      `https://${DEFAULT_FIREBASE_DB_ID}.firebaseio.com`,
+      `https://${DEFAULT_FIREBASE_DB_ID}.europe-west1.firebasedatabase.app`
+    ];
+
     const LS_ROOM_KEY = 'cec_xmas_live_room';
     const LS_HOSTURL_KEY = 'cec_xmas_custom_host_url';
     const LS_FBURL_KEY = 'cec_xmas_firebase_db_url';
@@ -2261,6 +2274,7 @@
 
     let customHostUrl = localStorage.getItem(LS_HOSTURL_KEY) || '';
     let firebaseDbUrl = localStorage.getItem(LS_FBURL_KEY) || '';
+    let activeFirebaseUrl = '';
 
     let hostPeer = null;
     let fbPollInterval = null;
@@ -2270,6 +2284,42 @@
     let teams = [];
     let activeLightboxIdx = -1;
 
+    function normalizeFirebaseInput(rawUrl) {
+      if (!rawUrl) return [];
+      const trimmed = rawUrl.trim().replace(/\/+$/, '');
+      // If user accidentally pasted Firebase Console URL, extract database ID automatically
+      const consoleMatch = trimmed.match(/console\.firebase\.google\.com\/project\/[^/]+\/database\/([^/]+)/i);
+      if (consoleMatch && consoleMatch[1]) {
+        const dbId = consoleMatch[1];
+        return [
+          `https://${dbId}.asia-southeast1.firebasedatabase.app`,
+          `https://${dbId}.firebaseio.com`,
+          `https://${dbId}.europe-west1.firebasedatabase.app`
+        ];
+      }
+      return [trimmed];
+    }
+
+    async function probeFirebaseCandidates(candidates) {
+      let lockedUrl = '';
+      const checks = candidates.map(async (url) => {
+        try {
+          const res = await fetch(`${url}/.json?shallow=true`, { cache: 'no-store' });
+          if (res.ok) return { url, status: 200 };
+          if (res.status === 401 || res.status === 403) return { url, status: res.status };
+          return { url, status: res.status };
+        } catch (_) {
+          return { url, status: 0 };
+        }
+      });
+      const results = await Promise.all(checks);
+      const okItem = results.find(r => r.status === 200);
+      if (okItem) return { url: okItem.url, locked: false };
+      const lockedItem = results.find(r => r.status === 401 || r.status === 403);
+      if (lockedItem) return { url: lockedItem.url, locked: true };
+      return { url: candidates[0] || '', locked: false, offline: true };
+    }
+
     function getStudentUploadUrl() {
       let base = '';
       if (customHostUrl) {
@@ -2277,11 +2327,12 @@
       } else if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
         base = window.location.origin + window.location.pathname;
       } else {
-        return '';
+        base = DEFAULT_WEB_HOST;
       }
       let full = `${base}?upload=${encodeURIComponent(roomId)}`;
-      if (firebaseDbUrl) {
-        full += `&db=${encodeURIComponent(firebaseDbUrl.replace(/\/+$/, ''))}`;
+      const dbToUse = activeFirebaseUrl || DEFAULT_FIREBASE_CANDIDATES[0];
+      if (dbToUse) {
+        full += `&db=${encodeURIComponent(dbToUse.replace(/\/+$/, ''))}`;
       }
       return full;
     }
@@ -2325,7 +2376,7 @@
       el.className = 'conn-pill' + (type === 'ok' ? '' : type === 'err' ? ' err' : ' warn');
     }
 
-    function startLiveReceiver() {
+    async function startLiveReceiver() {
       if (UPLOAD_ROOM_PARAM) return;
 
       if (hostPeer) {
@@ -2337,18 +2388,40 @@
         fbPollInterval = null;
       }
 
-      const isLocal = window.location.protocol === 'file:' && !customHostUrl;
-      document.getElementById('localFileHint').classList.toggle('show', isLocal);
+      document.getElementById('localFileHint').classList.remove('show');
+      setHostBadge('⏳ Connecting Live Cloud...', 'warn');
 
+      // Use saved custom Firebase URL if provided, otherwise auto-detect built-in cec-christmas-default-rtdb
+      const candidates = firebaseDbUrl
+        ? normalizeFirebaseInput(firebaseDbUrl)
+        : DEFAULT_FIREBASE_CANDIDATES;
+
+      const probe = await probeFirebaseCandidates(candidates);
+      activeFirebaseUrl = probe.url;
       renderQrInto('qrCodeBox', 210);
+      if (document.getElementById('zoomQrModal').classList.contains('open')) {
+        renderQrInto('zoomQrCodeBox', 360);
+      }
 
-      if (firebaseDbUrl) {
-        const cleanDb = firebaseDbUrl.replace(/\/+$/, '');
-        setHostBadge('🟢 Live Cloud (Firebase)', 'ok');
+      if (probe.locked) {
+        setHostBadge('⚠️ Bật Rules (Test mode) trên Firebase!', 'err');
+      } else if (probe.offline) {
+        setHostBadge('⚠️ Kiểm tra mạng Internet', 'err');
+      } else {
+        setHostBadge('🟢 Live Cloud (Firebase) • Ready', 'ok');
+      }
+
+      if (activeFirebaseUrl) {
+        const cleanDb = activeFirebaseUrl.replace(/\/+$/, '');
         const pollFirebase = async () => {
           try {
-            const res = await fetch(`${cleanDb}/rooms/${encodeURIComponent(roomId)}/submissions.json?shallow=true`);
+            const res = await fetch(`${cleanDb}/rooms/${encodeURIComponent(roomId)}/submissions.json?shallow=true`, { cache: 'no-store' });
+            if (res.status === 401 || res.status === 403) {
+              setHostBadge('⚠️ Bật Rules (Test mode) trên Firebase!', 'err');
+              return;
+            }
             if (!res.ok) return;
+            setHostBadge('🟢 Live Cloud (Firebase) • Ready', 'ok');
             const keysObj = await res.json();
             if (!keysObj || typeof keysObj !== 'object') return;
             const newKeys = Object.keys(keysObj).filter(k => !seenFirebaseKeys.has(k));
@@ -2357,7 +2430,7 @@
             const fetched = [];
             for (const key of newKeys) {
               seenFirebaseKeys.add(key);
-              const itemRes = await fetch(`${cleanDb}/rooms/${encodeURIComponent(roomId)}/submissions/${key}.json`);
+              const itemRes = await fetch(`${cleanDb}/rooms/${encodeURIComponent(roomId)}/submissions/${key}.json`, { cache: 'no-store' });
               const item = await itemRes.json();
               if (item && item.image) {
                 fetched.push({ key, image: item.image, ts: item.ts || Date.now() });
@@ -2368,7 +2441,7 @@
           } catch (_) {}
         };
         pollFirebase();
-        fbPollInterval = setInterval(pollFirebase, 2000);
+        fbPollInterval = setInterval(pollFirebase, 1800);
         return;
       }
 
@@ -2565,11 +2638,18 @@
       renderTeamGallery();
     }
 
-    function clearAllTeams() {
+    async function clearAllTeams() {
       if (teams.length === 0) return;
       if (confirm('Xóa toàn bộ ảnh và điểm các nhóm để bắt đầu lượt mới?')) {
         teams = [];
+        seenFirebaseKeys.clear();
         renderTeamGallery();
+        if (activeFirebaseUrl) {
+          try {
+            const cleanDb = activeFirebaseUrl.replace(/\/+$/, '');
+            await fetch(`${cleanDb}/rooms/${encodeURIComponent(roomId)}/submissions.json`, { method: 'DELETE' });
+          } catch (_) {}
+        }
       }
     }
 
@@ -2650,8 +2730,8 @@
 
     /* ===== LIVE SETTINGS MODAL ===== */
     function openLiveSettings() {
-      document.getElementById('settingHostUrl').value = customHostUrl;
-      document.getElementById('settingFirebaseUrl').value = firebaseDbUrl;
+      document.getElementById('settingHostUrl').value = customHostUrl || DEFAULT_WEB_HOST;
+      document.getElementById('settingFirebaseUrl').value = firebaseDbUrl || activeFirebaseUrl;
       document.getElementById('settingRoomId').value = roomId;
       document.getElementById('settingsModal').classList.add('open');
     }
